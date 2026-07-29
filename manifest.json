@@ -1,0 +1,11 @@
+{
+	"id": "recallflow-ai",
+	"name": "RecallFlow AI",
+	"version": "1.0.0",
+	"minAppVersion": "1.5.0",
+	"description": "Generate AI flashcards and review them with FSRS spaced repetition scheduler.",
+	"author": "RecallFlow AI",
+	"authorUrl": "",
+	"fundingUrl": "",
+	"isDesktopOnly": false
+}

@@ -1,0 +1,310 @@
+/* =============================================
+   RecallFlow AI — Card Manager Modal
+   ============================================= */
+
+import { Modal, App, setIcon, Notice } from 'obsidian';
+import type { Card } from '../types';
+import type RecallFlowPlugin from '../main';
+
+class DeleteCardConfirmModal extends Modal {
+	constructor(
+		app: App,
+		private readonly question: string,
+		private readonly onConfirm: () => Promise<void>,
+	) {
+		super(app);
+	}
+
+	onOpen(): void {
+		const { contentEl } = this;
+		contentEl.createEl('h2', { text: 'Delete flashcard?' });
+		contentEl.createEl('p', {
+			text: `This permanently deletes “${this.question.slice(0, 120)}”.`,
+		});
+		const actions = contentEl.createDiv({ cls: 'modal-button-container' });
+		const cancel = actions.createEl('button', { text: 'Cancel' });
+		cancel.addEventListener('click', () => this.close());
+		const remove = actions.createEl('button', {
+			text: 'Delete',
+			cls: 'mod-warning',
+		});
+		remove.addEventListener('click', () => {
+			remove.disabled = true;
+			void this.onConfirm()
+				.catch((error: unknown) => {
+					console.error('RecallFlow AI card deletion failed:', error);
+					new Notice('Could not delete the flashcard. Please try again.');
+				})
+				.finally(() => this.close());
+		});
+	}
+}
+
+export class CardManageModal extends Modal {
+	private plugin: RecallFlowPlugin;
+	private cards: Card[];
+	private searchQuery = '';
+	/** Index of the card currently being edited, or -1 */
+	private editingIndex = -1;
+
+	constructor(app: App, plugin: RecallFlowPlugin) {
+		super(app);
+		this.plugin = plugin;
+		this.cards = [...plugin.cards];
+	}
+
+	onOpen(): void {
+		const { contentEl } = this;
+		contentEl.empty();
+		contentEl.addClass('recallflow-manage-modal');
+		this.render();
+	}
+
+	onClose(): void {
+		const { contentEl } = this;
+		contentEl.empty();
+	}
+
+	private render(): void {
+		const { contentEl } = this;
+		contentEl.empty();
+		contentEl.removeClass('recallflow-manage-editing');
+
+		contentEl.createEl('h2', {
+			text: `\u{1F4CB} Flashcard Manager (${this.cards.length} cards)`,
+		});
+
+		const searchInput = contentEl.createEl('input', {
+			cls: 'recallflow-manage-search',
+			attr: { type: 'text', placeholder: 'Search cards...' },
+		});
+		searchInput.value = this.searchQuery;
+		searchInput.addEventListener('input', () => {
+			this.searchQuery = searchInput.value;
+			this.renderList();
+		});
+
+		const listEl = contentEl.createDiv({ cls: 'recallflow-manage-list' });
+		this.renderCardList(listEl);
+	}
+
+	private renderCardList(container: HTMLElement): void {
+		container.empty();
+
+		const query = this.searchQuery.toLowerCase().trim();
+		const filtered = query
+			? this.cards.filter(
+					(c) =>
+						c.question.toLowerCase().includes(query) ||
+						c.answer.toLowerCase().includes(query) ||
+						c.notePath.toLowerCase().includes(query),
+			  )
+			: this.cards;
+
+		if (filtered.length === 0) {
+			container.createEl('p', {
+				text: 'No cards found.',
+				cls: 'recallflow-manage-empty',
+			});
+			return;
+		}
+
+		for (const card of filtered) {
+			const cardEl = container.createDiv({
+				cls: 'recallflow-manage-card',
+			});
+			const content = cardEl.createDiv({
+				cls: 'recallflow-manage-card-content',
+			});
+			const header = content.createDiv({
+				cls: 'recallflow-manage-card-header',
+			});
+
+			let badge: string;
+			if (card.type === 'cloze') badge = '\u{1F524}';
+			else if (card.type === 'choice') badge = '\u{1F3AF}';
+			else badge = '\u2753';
+			header.createSpan({ text: badge, cls: 'recallflow-manage-badge' });
+
+			const qEl = header.createDiv({ cls: 'recallflow-manage-question' });
+			qEl.setText(
+				card.question.length > 60
+					? card.question.slice(0, 60) + '...'
+					: card.question,
+			);
+
+			const details = content.createDiv({ cls: 'recallflow-manage-card-details' });
+			const aEl = details.createDiv({ cls: 'recallflow-manage-answer' });
+			aEl.setText(
+				card.answer.length > 40
+					? card.answer.slice(0, 40) + '...'
+					: card.answer,
+			);
+
+			const fileName = card.notePath.split('/').pop() ?? card.notePath;
+			const srcEl = details.createDiv({ cls: 'recallflow-manage-source' });
+			srcEl.setText(fileName);
+
+			const btnRow = cardEl.createDiv({
+				cls: 'recallflow-manage-actions',
+			});
+
+			const editBtn = btnRow.createEl('button', {
+				text: '  Edit',
+				cls: 'recallflow-manage-btn recallflow-manage-edit-btn',
+			});
+			setIcon(editBtn, 'pencil');
+			editBtn.addEventListener('click', () => {
+				const idx = this.cards.findIndex((c) => c.id === card.id);
+				if (idx !== -1) this.startEditing(idx);
+			});
+
+			const delBtn = btnRow.createEl('button', {
+				text: '  Delete',
+				cls: 'recallflow-manage-btn recallflow-manage-del-btn',
+			});
+			setIcon(delBtn, 'trash');
+			delBtn.addEventListener('click', () => {
+				new DeleteCardConfirmModal(this.app, card.question, async () => {
+					await this.plugin.deleteCard(card.id);
+					this.cards = this.cards.filter((c) => c.id !== card.id);
+					this.renderList();
+					new Notice('Card deleted');
+				}).open();
+			});
+		}
+	}
+
+	/** Re-render only the card list (preserves search / scroll) */
+	private renderList(): void {
+		const listEl = this.contentEl.querySelector<HTMLElement>(
+			'.recallflow-manage-list',
+		);
+		if (listEl) this.renderCardList(listEl);
+	}
+
+
+	/* ---- Inline editing ---- */
+
+	private startEditing(index: number): void {
+		this.editingIndex = index;
+		const { contentEl } = this;
+		contentEl.empty();
+		contentEl.addClass('recallflow-manage-editing');
+
+		const card = this.cards[index];
+		if (!card) return;
+
+		contentEl.createEl('h2', { text: '\u{270F} Edit Flashcard' });
+
+		const backBtn = contentEl.createEl('button', {
+			text: '  \u{2190} Back to list',
+			cls: 'recallflow-manage-back-btn',
+		});
+		backBtn.addEventListener('click', () => {
+			this.editingIndex = -1;
+			this.render();
+		});
+
+		const form = contentEl.createDiv({ cls: 'recallflow-manage-form' });
+
+		form.createEl('label', { text: 'Type' });
+		const typeEl = form.createEl('input', {
+			cls: 'recallflow-manage-field recallflow-manage-field-readonly',
+			attr: { type: 'text', disabled: true },
+		});
+		typeEl.value = card.type;
+
+		form.createEl('label', { text: 'Question' });
+		const qInput = form.createEl('textarea', {
+			cls: 'recallflow-manage-field',
+			attr: { rows: '3' },
+		});
+		qInput.value = card.question;
+
+		form.createEl('label', { text: 'Answer' });
+		const aInput = form.createEl('textarea', {
+			cls: 'recallflow-manage-field',
+			attr: { rows: '2' },
+		});
+		aInput.value = card.answer;
+
+		let optInputs: HTMLInputElement[] = [];
+		if (card.type === 'choice' && card.options) {
+			form.createEl('label', { text: 'Options (A, B, C, D)' });
+			for (let i = 0; i < card.options.length; i++) {
+				const inp = form.createEl('input', {
+					cls: 'recallflow-manage-field',
+					attr: {
+						type: 'text',
+						placeholder: `Option ${String.fromCharCode(65 + i)}`,
+					},
+				});
+				inp.value = card.options[i] ?? '';
+				optInputs.push(inp);
+			}
+		}
+
+		const saveBtn = form.createEl('button', {
+			text: '  Save Changes',
+			cls: 'recallflow-manage-btn recallflow-manage-save-btn',
+		});
+		setIcon(saveBtn, 'check');
+		saveBtn.addEventListener('click', () => {
+			const question = qInput.value.trim();
+			const answer = aInput.value.trim();
+			const options = optInputs.map((input) => input.value.trim());
+			const validationError = this.validateCardInput(card, question, answer, options);
+			if (validationError) {
+				new Notice(validationError);
+				return;
+			}
+
+			saveBtn.disabled = true;
+			void this.saveCard(card, question, answer, options)
+				.catch((error: unknown) => {
+					console.error('RecallFlow AI card update failed:', error);
+					new Notice('Could not save the flashcard. Please try again.');
+				})
+				.finally(() => {
+					saveBtn.disabled = false;
+				});
+		});
+	}
+
+	private validateCardInput(
+		card: Card,
+		question: string,
+		answer: string,
+		options: string[],
+	): string | undefined {
+		if (!question) return 'Question cannot be empty.';
+		if (!answer) return 'Answer cannot be empty.';
+		if (card.type !== 'choice') return undefined;
+		if (options.length !== 4 || options.some((option) => !option)) {
+			return 'Choice cards need four non-empty options.';
+		}
+		if (new Set(options).size !== options.length) {
+			return 'Choice card options must be different.';
+		}
+		if (!options.includes(answer)) {
+			return 'The answer must exactly match one of the four options.';
+		}
+		return undefined;
+	}
+
+	private async saveCard(
+		card: Card,
+		question: string,
+		answer: string,
+		options: string[],
+	): Promise<void> {
+		card.question = question;
+		card.answer = answer;
+		if (card.type === 'choice') card.options = options;
+		await this.plugin.updateCard(card);
+		this.editingIndex = -1;
+		this.render();
+		new Notice('Card updated');
+	}
+}
