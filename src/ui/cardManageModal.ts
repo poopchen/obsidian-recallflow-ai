@@ -128,22 +128,17 @@ export class CardManageModal extends Modal {
 
 			const qEl = header.createDiv({ cls: 'recallflow-manage-question' });
 			qEl.setText(
-				card.question.length > 60
-					? card.question.slice(0, 60) + '...'
+				card.question.length > 80
+					? card.question.slice(0, 80) + '...'
 					: card.question,
 			);
 
-			const details = content.createDiv({ cls: 'recallflow-manage-card-details' });
-			const aEl = details.createDiv({ cls: 'recallflow-manage-answer' });
+			const aEl = content.createDiv({ cls: 'recallflow-manage-answer' });
 			aEl.setText(
-				card.answer.length > 40
-					? card.answer.slice(0, 40) + '...'
+				card.answer.length > 60
+					? card.answer.slice(0, 60) + '...'
 					: card.answer,
 			);
-
-			const fileName = card.notePath.split('/').pop() ?? card.notePath;
-			const srcEl = details.createDiv({ cls: 'recallflow-manage-source' });
-			srcEl.setText(fileName);
 
 			const btnRow = cardEl.createDiv({
 				cls: 'recallflow-manage-actions',
@@ -261,7 +256,7 @@ export class CardManageModal extends Modal {
 			}
 
 			saveBtn.disabled = true;
-			void this.saveCard(card, question, answer, options)
+			void this.saveCard
 				.catch((error: unknown) => {
 					console.error('RecallFlow AI card update failed:', error);
 					new Notice('Could not save the flashcard. Please try again.');

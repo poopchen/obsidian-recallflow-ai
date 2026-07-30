@@ -2,7 +2,7 @@
    RecallFlow AI — Settings Tab
    ============================================= */
 
-import { App, PluginSettingTab, Setting, Notice } from 'obsidian';
+import { App, PluginSettingTab, Setting, Notice, setIcon } from 'obsidian';
 import type RecallFlowPlugin from '../main';
 import { DEFAULT_SETTINGS } from '../types';
 import { t, SUPPORTED_LANGUAGES } from '../services/i18n';
@@ -129,34 +129,50 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 
 		// ---- Flashcard Management ----
 		new Setting(containerEl)
-			.setName('\u{1F4CB} Flashcard management')
+			.setName(t(lang, 'manage-section'))
 			.setHeading();
 
 		new Setting(containerEl)
-			.setName('Rerun Today\u2019s Cards')
-			.setDesc('Reset all cards reviewed today to "New" state so they appear again in the review queue.')
+			.setName(t(lang, 'rerun-name'))
+			.setDesc(t(lang, 'rerun-desc'))
 			.addButton((btn) =>
 				btn
-					.setButtonText('Rerun')
+					.setButtonText(t(lang, 'rerun-btn'))
 					.onClick(async () => {
 						const count = await this.plugin.rerunTodayCards();
 						if (count > 0) {
-							new Notice(`Reset ${count} card(s) \u2014 they will appear again in review.`);
+							new Notice(t(lang, 'rerun-reset-notice').replace('{count}', String(count)));
 						} else {
-							new Notice('No cards reviewed today to reset.');
+							new Notice(t(lang, 'rerun-none-notice'));
 						}
 					}),
 			);
 
 		new Setting(containerEl)
-			.setName('Edit Cards')
-			.setDesc('Browse, search, and modify your flashcard content (question, answer, options).')
+			.setName(t(lang, 'edit-name'))
+			.setDesc(t(lang, 'edit-desc'))
 			.addButton((btn) =>
 				btn
-					.setButtonText('Open Manager')
+					.setButtonText(t(lang, 'edit-btn'))
 					.onClick(async () => {
 						const { CardManageModal } = await import('./cardManageModal');
 						new CardManageModal(this.app, this.plugin).open();
+					}),
+			);
+
+		// ---- Support ----
+		new Setting(containerEl)
+			.setName(t(lang, 'support-section'))
+			.setHeading();
+
+		new Setting(containerEl)
+			.setName(t(lang, 'support-desc'))
+			.addButton((btn) =>
+				btn
+					.setIcon('heart')
+					.setButtonText(t(lang, 'support-btn'))
+					.onClick(() => {
+						window.open('https://ko-fi.com/chongpochen', '_blank');
 					}),
 			);
 	}

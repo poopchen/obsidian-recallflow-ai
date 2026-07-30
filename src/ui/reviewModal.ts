@@ -6,6 +6,7 @@ import { Modal, App, setIcon } from 'obsidian';
 import type { Card, FSRSRating } from '../types';
 import type RecallFlowPlugin from '../main';
 import { scheduleCard } from '../services/fsrsService';
+import { t, type TranslationKey } from '../services/i18n';
 
 interface ReviewModalOptions {
 	plugin: RecallFlowPlugin;
@@ -428,28 +429,27 @@ export class ReviewModal extends Modal {
 	}
 
 	private renderRatingButtons(container: HTMLElement, card: Card): void {
+		const lang = this.plugin.settings.language || 'English';
 		const btnGroup = container.createDiv({
 			cls: 'recallflow-rating-group',
 		});
 
 		const ratings: Array<{
 			rating: FSRSRating;
-			label: string;
-			icon: string;
+			labelKey: TranslationKey;
 			cls: string;
 		}> = [
-			{ rating: 1, label: 'Again (1)', icon: 'cross', cls: 'rating-again' },
-			{ rating: 2, label: 'Hard (2)', icon: 'minus', cls: 'rating-hard' },
-			{ rating: 3, label: 'Good (3)', icon: 'check', cls: 'rating-good' },
-			{ rating: 4, label: 'Easy (4)', icon: 'plus', cls: 'rating-easy' },
+			{ rating: 1, labelKey: 'rating-again', cls: 'rating-again' },
+			{ rating: 2, labelKey: 'rating-hard', cls: 'rating-hard' },
+			{ rating: 3, labelKey: 'rating-good', cls: 'rating-good' },
+			{ rating: 4, labelKey: 'rating-easy', cls: 'rating-easy' },
 		];
 
 		for (const r of ratings) {
 			const btn = btnGroup.createEl('button', {
-				text: ` ${r.label}`,
+				text: t(lang, r.labelKey),
 				cls: `recallflow-rating-btn ${r.cls}`,
 			});
-			setIcon(btn, r.icon);
 			btn.setAttr('data-rating', String(r.rating));
 			btn.addEventListener('click', () => {
 				void this.handleRating(r.rating, card);

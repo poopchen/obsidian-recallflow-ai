@@ -1,4 +1,4 @@
-type TranslationKey =
+export type TranslationKey =
 	| 'settings-title'
 	| 'settings-desc'
 	| 'llm-section'
@@ -17,9 +17,25 @@ type TranslationKey =
 	| 'max-review-desc'
 	| 'heatmap-title'
 	| 'heatmap-less'
-	| 'heatmap-more';
+	| 'heatmap-more'
+	| 'manage-section'
+	| 'rerun-name'
+	| 'rerun-desc'
+	| 'rerun-btn'
+	| 'rerun-reset-notice'
+	| 'rerun-none-notice'
+	| 'edit-name'
+	| 'edit-desc'
+	| 'edit-btn'
+	| 'rating-again'
+	| 'rating-hard'
+	| 'rating-good'
+	| 'rating-easy'
+	| 'support-section'
+	| 'support-desc'
+	| 'support-btn';
 
-type TranslationMap = Record<TranslationKey, string>;
+type TranslationMap = Partial<Record<TranslationKey, string>>;
 
 const translations: Record<string, TranslationMap> = {
 	English: {
@@ -42,6 +58,22 @@ const translations: Record<string, TranslationMap> = {
 		'heatmap-title': 'Daily activity (last 12 months)',
 		'heatmap-less': 'Less',
 		'heatmap-more': 'More',
+		'manage-section': 'Flashcard management',
+		'rerun-name': 'Rerun today\u2019s cards',
+		'rerun-desc': 'Reset all cards reviewed today to state "New" so they appear again in the review queue.',
+		'rerun-btn': 'Rerun',
+		'rerun-reset-notice': 'Reset {count} card(s) \u2014 they will appear again in review.',
+		'rerun-none-notice': 'No cards reviewed today to reset.',
+		'edit-name': 'Edit cards',
+		'edit-desc': 'Browse, search, and modify your flashcard content (question, answer, options).',
+		'edit-btn': 'Open Manager',
+		'rating-again': 'Again (1)',
+		'rating-hard': 'Hard (2)',
+		'rating-good': 'Good (3)',
+		'rating-easy': 'Easy (4)',
+		'support-section': 'Support RecallFlow AI',
+		'support-desc': 'If you find this plugin helpful, consider supporting its development.',
+		'support-btn': 'Ko-fi.com/chongpochen',
 	},
 	'中文': {
 		'settings-title': 'RecallFlow AI 设置',
@@ -63,6 +95,22 @@ const translations: Record<string, TranslationMap> = {
 		'heatmap-title': '每日活动（近 12 个月）',
 		'heatmap-less': '少',
 		'heatmap-more': '多',
+		'manage-section': '闪卡管理',
+		'rerun-name': '重跑今天已复习的闪卡',
+		'rerun-desc': '将今天已复习的卡片重置为「新」状态，使其重新出现在复习队列中。',
+		'rerun-btn': '重跑',
+		'rerun-reset-notice': '已重置 {count} 张卡片——它们将重新出现在复习队列中。',
+		'rerun-none-notice': '今天没有已复习的卡片需要重置。',
+		'edit-name': '编辑闪卡',
+		'edit-desc': '浏览、搜索和修改闪卡内容（问题、答案、选项）。',
+		'edit-btn': '打开管理器',
+		'rating-again': '重来 (1)',
+		'rating-hard': '困难 (2)',
+		'rating-good': '良好 (3)',
+		'rating-easy': '简单 (4)',
+		'support-section': '赞助支持 RecallFlow AI',
+		'support-desc': '如果你觉得这个插件有帮助，欢迎赞助支持它的持续开发。',
+		'support-btn': 'Ko-fi.com/chongpochen',
 	},
 	'日本語': {
 		'settings-title': 'RecallFlow AI の設定',
@@ -213,8 +261,10 @@ const translations: Record<string, TranslationMap> = {
 	},
 };
 
-export function t(lang: string, key: TranslationKey): string {
-	return translations[lang]?.[key] ?? translations.English?.[key] ?? key;
+export function t(lang: string, key: string): string {
+	const map = translations[lang] as Record<string, string> | undefined;
+	const en = translations.English as Record<string, string> | undefined;
+	return map?.[key] ?? en?.[key] ?? key;
 }
 
 export const SUPPORTED_LANGUAGES = Object.keys(translations);

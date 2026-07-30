@@ -4,8 +4,8 @@
 	"version": "1.0.0",
 	"minAppVersion": "1.5.0",
 	"description": "Generate AI flashcards and review them with FSRS spaced repetition scheduler.",
-	"author": "RecallFlow AI",
+	"author": "Chongpo Chen",
 	"authorUrl": "",
-	"fundingUrl": "",
+	"fundingUrl": "https://ko-fi.com/chongpochen",
 	"isDesktopOnly": false
 }
