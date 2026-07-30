@@ -1,0 +1,20 @@
+﻿
+// ---- Read-only metadata ----
+form.createEl('label', { text: 'Metadata' });
+
+const meta = form.createDiv({ cls: 'recallflow-manage-meta' });
+
+const stateLabels = { 0: 'New', 1: 'Learning', 2: 'Review', 3: 'Relearning' };
+this.addMetaRow(meta, 'Status', stateLabels[card.state] ?? String(card.state));
+
+this.addMetaRow(meta, 'Last review', card.lastReview
+	? new Date(card.lastReview).toLocaleString()
+	: 'Never');
+
+this.addMetaRow(meta, 'Next review', new Date(card.due).toLocaleString());
+
+const srcParts = [card.notePath.split('/').pop() ?? card.notePath];
+if (card.sourceHeading) srcParts.push(card.sourceHeading);
+if (card.sourceLineStart !== undefined) srcParts.push('L' + (card.sourceLineStart + 1));
+this.addMetaRow(meta, 'Source', srcParts.join(' > '));
+

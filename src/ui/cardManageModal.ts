@@ -44,6 +44,9 @@ export class CardManageModal extends Modal {
 	private plugin: RecallFlowPlugin;
 	private cards: Card[];
 	private searchQuery = '';
+	private currentPage = 0;
+	private readonly PAGE_SIZE = 10;
+	private filteredCards: Card[] = [];
 	/** Index of the card currently being edited, or -1 */
 	private editingIndex = -1;
 
@@ -86,6 +89,7 @@ export class CardManageModal extends Modal {
 
 		const listEl = contentEl.createDiv({ cls: 'recallflow-manage-list' });
 		this.renderCardList(listEl);
+		this.renderPagination(contentEl);
 	}
 
 	private renderCardList(container: HTMLElement): void {
@@ -109,7 +113,10 @@ export class CardManageModal extends Modal {
 			return;
 		}
 
-		for (const card of filtered) {
+		this.filteredCards = filtered;
+		const start = this.currentPage * this.PAGE_SIZE;
+		const page = filtered.slice(start, start + this.PAGE_SIZE);
+		for (const card of page) {
 			const cardEl = container.createDiv({
 				cls: 'recallflow-manage-card',
 			});
@@ -172,6 +179,10 @@ export class CardManageModal extends Modal {
 
 	/** Re-render only the card list (preserves search / scroll) */
 	private renderList(): void {
+		this.currentPage = 0;
+		const pagEl = this.contentEl.querySelector('.recallflow-manage-pagination');
+		if (pagEl) pagEl.remove();
+		this.renderPagination(this.contentEl);
 		const listEl = this.contentEl.querySelector<HTMLElement>(
 			'.recallflow-manage-list',
 		);
@@ -240,6 +251,25 @@ export class CardManageModal extends Modal {
 			}
 		}
 
+		// ---- Read-only metadata ----
+		form.createEl('label', { text: 'Metadata' });
+
+		const meta = form.createDiv({ cls: 'recallflow-manage-meta' });
+
+		const stateLabels = { 0: 'New', 1: 'Learning', 2: 'Review', 3: 'Relearning' };
+		this.addMetaRow(meta, 'Status', stateLabels[card.state] || String(card.state));
+
+		this.addMetaRow(meta, 'Last review', card.lastReview
+			? new Date(card.lastReview).toLocaleString()
+			: 'Never');
+
+		this.addMetaRow(meta, 'Next review', new Date(card.due).toLocaleString());
+
+		const srcParts = [card.notePath.split('/').pop() || card.notePath];
+		if (card.sourceHeading) srcParts.push(card.sourceHeading);
+		if (card.sourceLineStart !== undefined) srcParts.push('L' + (card.sourceLineStart + 1));
+		this.addMetaRow(meta, 'Source', srcParts.join('\n'));
+
 		const saveBtn = form.createEl('button', {
 			text: '  Save Changes',
 			cls: 'recallflow-manage-btn recallflow-manage-save-btn',
@@ -301,5 +331,24 @@ export class CardManageModal extends Modal {
 		this.editingIndex = -1;
 		this.render();
 		new Notice('Card updated');
+	}
+
+	private renderPagination(container: HTMLElement): void {
+		const totalPages = Math.max(1, Math.ceil(this.filteredCards.length / this.PAGE_SIZE));
+		const page = this.currentPage + 1;
+		const pagEl = container.createDiv({ cls: 'recallflow-manage-pagination' });
+		const prevEl = pagEl.createEl('button', { text: '◀ Prev', cls: 'recallflow-manage-page-btn' });
+		if (this.currentPage === 0) prevEl.disabled = true;
+		prevEl.addEventListener('click', () => this.goToPage(this.currentPage - 1));
+		pagEl.createSpan({ text: page + ' / ' + totalPages + '  (' + this.filteredCards.length + ' total)', cls: 'recallflow-manage-page-info' });
+		const nextEl = pagEl.createEl('button', { text: 'Next ▶', cls: 'recallflow-manage-page-btn' });
+		if (this.currentPage >= totalPages - 1) nextEl.disabled = true;
+		nextEl.addEventListener('click', () => this.goToPage(this.currentPage + 1));
+	}
+
+	private goToPage(page: number): void {
+		const totalPages = Math.ceil(this.filteredCards.length / this.PAGE_SIZE);
+		this.currentPage = Math.max(0, Math.min(page, totalPages - 1));
+		this.renderList();
 	}
 }
