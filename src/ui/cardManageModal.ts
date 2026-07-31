@@ -18,9 +18,6 @@ class DeleteCardConfirmModal extends Modal {
 	onOpen(): void {
 		const { contentEl } = this;
 		contentEl.createEl('h2', { text: 'Delete flashcard?' });
-		contentEl.createEl('p', {
-			text: `This permanently deletes “${this.question.slice(0, 120)}”.`,
-		});
 		const actions = contentEl.createDiv({ cls: 'modal-button-container' });
 		const cancel = actions.createEl('button', { text: 'Cancel' });
 		cancel.addEventListener('click', () => this.close());
@@ -74,7 +71,7 @@ export class CardManageModal extends Modal {
 		contentEl.removeClass('recallflow-manage-editing');
 
 		contentEl.createEl('h2', {
-			text: `\u{1F4CB} Flashcard Manager (${this.cards.length} cards)`,
+			text: `\u{1F4CB} Flashcard Manager`,
 		});
 
 		const searchInput = contentEl.createEl('input', {
@@ -100,8 +97,7 @@ export class CardManageModal extends Modal {
 			? this.cards.filter(
 					(c) =>
 						c.question.toLowerCase().includes(query) ||
-						c.answer.toLowerCase().includes(query) ||
-						c.notePath.toLowerCase().includes(query),
+						c.answer.toLowerCase().includes(query),
 			  )
 			: this.cards;
 
@@ -266,8 +262,6 @@ export class CardManageModal extends Modal {
 		this.addMetaRow(meta, 'Next review', new Date(card.due).toLocaleString());
 
 		const srcParts = [card.notePath.split('/').pop() || card.notePath];
-		if (card.sourceHeading) srcParts.push(card.sourceHeading);
-		if (card.sourceLineStart !== undefined) srcParts.push('L' + (card.sourceLineStart + 1));
 		this.addMetaRow(meta, 'Source', srcParts.join('\n'));
 
 		const saveBtn = form.createEl('button', {
@@ -286,7 +280,7 @@ export class CardManageModal extends Modal {
 			}
 
 			saveBtn.disabled = true;
-			void this.saveCard
+			void this.saveCard(card, question, answer, options)
 				.catch((error: unknown) => {
 					console.error('RecallFlow AI card update failed:', error);
 					new Notice('Could not save the flashcard. Please try again.');
@@ -337,11 +331,11 @@ export class CardManageModal extends Modal {
 		const totalPages = Math.max(1, Math.ceil(this.filteredCards.length / this.PAGE_SIZE));
 		const page = this.currentPage + 1;
 		const pagEl = container.createDiv({ cls: 'recallflow-manage-pagination' });
-		const prevEl = pagEl.createEl('button', { text: '◀ Prev', cls: 'recallflow-manage-page-btn' });
+		const prevEl = pagEl.createEl('button', { text: '◀', cls: 'recallflow-manage-page-btn' });
 		if (this.currentPage === 0) prevEl.disabled = true;
 		prevEl.addEventListener('click', () => this.goToPage(this.currentPage - 1));
 		pagEl.createSpan({ text: page + ' / ' + totalPages + '  (' + this.filteredCards.length + ' total)', cls: 'recallflow-manage-page-info' });
-		const nextEl = pagEl.createEl('button', { text: 'Next ▶', cls: 'recallflow-manage-page-btn' });
+		const nextEl = pagEl.createEl('button', { text: '▶', cls: 'recallflow-manage-page-btn' });
 		if (this.currentPage >= totalPages - 1) nextEl.disabled = true;
 		nextEl.addEventListener('click', () => this.goToPage(this.currentPage + 1));
 	}
@@ -351,4 +345,11 @@ export class CardManageModal extends Modal {
 		this.currentPage = Math.max(0, Math.min(page, totalPages - 1));
 		this.renderList();
 	}
+
+		private addMetaRow(container: HTMLElement, label: string, value: string): void {
+		const row = container.createDiv({ cls: 'recallflow-manage-meta-row' });
+		row.createSpan({ text: label, cls: 'recallflow-manage-meta-label' });
+		row.createSpan({ text: value, cls: 'recallflow-manage-meta-value' });
+	}
+
 }

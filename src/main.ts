@@ -169,18 +169,7 @@ export default class RecallFlowPlugin extends Plugin {
 			return;
 		}
 
-		const notePath = file?.path ?? 'unknown';
-
-		// Detect source heading
-		let sourceHeading: string | undefined;
-		let sourceLineStart: number | undefined = options?.sourceLineStart;
-		if (options?.editorContent && sourceLineStart !== undefined) {
-			sourceHeading = this.findNearestHeading(
-				options.editorContent,
-				sourceLineStart,
-			);
-		}
-
+		const notePath = file?.path.split('/').pop() ?? 'unknown';
 		new Notice('Generating flashcards with AI...');
 
 		try {
@@ -189,14 +178,13 @@ export default class RecallFlowPlugin extends Plugin {
 				response,
 				notePath,
 				text,
-				generateCardId,
-				{ sourceHeading, sourceLineStart },
+				generateCardId
 			);
 
 			this.cards.push(...newCards);
 			await this.saveCardsToDisk();
 
-			new Notice(`Generated ${newCards.length} flashcard(s) from "${notePath.split('/').pop()}"`);
+			new Notice(`Generated ${newCards.length} flashcard(s) from "${notePath}"`);
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err);
 			new Notice(`Failed to generate flashcards: ${msg}`);

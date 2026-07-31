@@ -147,16 +147,6 @@ export class ReviewModal extends Modal {
 		const fileName = card.notePath.split('/').pop() ?? card.notePath;
 		parts.push(`\u{1F4C4} ${fileName}`);
 
-		// Heading
-		if (card.sourceHeading) {
-			parts.push(`\u{1F4CD} ${card.sourceHeading}`);
-		}
-
-		// Line number
-		if (card.sourceLineStart !== undefined) {
-			parts.push(`L${card.sourceLineStart + 1}`);
-		}
-
 		if (parts.length === 0) return;
 
 		const refEl = container.createDiv({ cls: 'recallflow-source-ref' });

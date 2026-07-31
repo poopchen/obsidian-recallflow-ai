@@ -178,14 +178,8 @@ export function llmCardsToStoreCards(
 	notePath: string,
 	sourceText: string,
 	generateId: () => string,
-	options?: {
-		sourceHeading?: string;
-		sourceLineStart?: number;
-	},
 ): Card[] {
 	const now = Date.now();
-	const heading = options?.sourceHeading;
-	const lineStart = options?.sourceLineStart;
 
 	return llmResponse.cards.map((c) => {
 		const card: Card = {
@@ -195,8 +189,6 @@ export function llmCardsToStoreCards(
 			question: c.question,
 			answer: c.answer,
 			sourceText,
-			sourceHeading: heading,
-			sourceLineStart: lineStart,
 			state: 0 as const,
 			due: now,
 			stability: 0,

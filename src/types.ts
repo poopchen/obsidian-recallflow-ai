@@ -23,10 +23,6 @@ export interface Card {
 	options?: string[];
 	/** Source markdown note content (optional, used when generating) */
 	sourceText?: string;
-	/** The nearest heading above the selected text in the source note */
-	sourceHeading?: string;
-	/** The line number where the selection starts (1-based) */
-	sourceLineStart?: number;
 
 	// ---- FSRS fields ----
 	state: FSRSState;
