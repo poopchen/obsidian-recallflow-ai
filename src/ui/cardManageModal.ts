@@ -178,11 +178,11 @@ export class CardManageModal extends Modal {
 		this.currentPage = 0;
 		const pagEl = this.contentEl.querySelector('.recallflow-manage-pagination');
 		if (pagEl) pagEl.remove();
-		this.renderPagination(this.contentEl);
 		const listEl = this.contentEl.querySelector<HTMLElement>(
 			'.recallflow-manage-list',
 		);
 		if (listEl) this.renderCardList(listEl);
+		this.renderPagination(this.contentEl);
 	}
 
 

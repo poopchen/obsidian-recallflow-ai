@@ -154,25 +154,6 @@ export class ReviewModal extends Modal {
 		refEl.title = `Source: ${card.notePath}`;
 	}
 
-	private renderAnswer(container: HTMLElement, card: Card): void {
-		const answerEl = container.createDiv({ cls: 'recallflow-answer' });
-		answerEl.createEl('hr');
-		answerEl.createEl('strong', { text: 'Answer:' });
-		answerEl.createSpan({ text: ` ${card.answer}` });
-	}
-
-	private renderRevealButton(container: HTMLElement): void {
-		const revealBtn = container.createEl('button', {
-			text: '  Show Answer',
-			cls: 'recallflow-reveal-btn',
-		});
-		setIcon(revealBtn, 'eye');
-		revealBtn.addEventListener('click', () => {
-			this.showingAnswer = true;
-			this.renderCurrentCard();
-		});
-	}
-
 	/* ---- QA card: input & compare ---- */
 
 	private renderQAInput(container: HTMLElement, _card: Card): void {
@@ -211,21 +192,19 @@ export class ReviewModal extends Modal {
 		const correctDiv = container.createDiv({
 			cls: 'recallflow-qa-correct-answer',
 		});
-		correctDiv.createEl('hr');
-
 		const isCorrect = this.isAnswerCorrect(
 			this.qaUserAnswer,
 			card.answer,
 		);
+
 		correctDiv.addClass(isCorrect ? 'qa-correct' : 'qa-wrong');
-
-		correctDiv.createEl('strong', { text: 'Correct answer:' });
-		correctDiv.createSpan({ text: ` ${card.answer}` });
-
-		const badgeEl = container.createDiv({
-			cls: `recallflow-qa-feedback ${isCorrect ? 'feedback-correct' : 'feedback-wrong'}`,
-		});
-		badgeEl.setText(isCorrect ? '\u2705 Correct!' : '\u274C Not quite');
+		if (isCorrect) {
+			correctDiv.createEl('strong', { text: 'correct' });
+		}else{
+			correctDiv.createEl('strong', { text: '\u274C Incorrect. The correct answer is:' });
+			correctDiv.createSpan({ text: ` ${card.answer}` });
+		}
+		
 	}
 
 	private isAnswerCorrect(
