@@ -72,6 +72,25 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 					}),
 			);
 
+		// ---- Test Connection ----
+		new Setting(containerEl)
+			.setName('Test Connection')
+			.setDesc('Verify your API key, base URL, and model are configured correctly.')
+			.addButton((btn) =>
+				btn.setButtonText('Test').setCta().onClick(async () => {
+					const cfg = this.plugin.settings.llmConfig;
+					if (!cfg.apiKey) { new Notice('Enter API Key first'); return; }
+					btn.setButtonText('...'); btn.setDisabled(true);
+					try {
+						const u = cfg.baseUrl || DEFAULT_SETTINGS.llmConfig.baseUrl;
+						const url = u.endsWith('/') ? u.slice(0,-1)+'/chat/completions' : u+'/chat/completions';
+						await (await import('obsidian')).requestUrl({url,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.apiKey},body:JSON.stringify({model:cfg.model,messages:[{role:'user',content:'hi'}],max_tokens:5})});
+						new Notice('OK');
+					} catch(e) { new Notice('Fail: '+(e instanceof Error?e.message:String(e))); }
+					finally { btn.setButtonText('Test'); btn.setDisabled(false); }
+				}),
+			);
+
 		// ---- Language ----
 		new Setting(containerEl)
 			.setName(t(lang, 'language'))
