@@ -117,6 +117,7 @@ export async function generateFlashcards(
 	text: string,
 	config: LLMConfig,
 	language?: string,
+	mode: 'single' | 'multi' = 'multi',
 ): Promise<LLMFlashcardResponse> {
 	const baseUrl = config.baseUrl || DEFAULT_SETTINGS.llmConfig.baseUrl;
 	const model = config.model || DEFAULT_SETTINGS.llmConfig.model;
@@ -133,7 +134,7 @@ export async function generateFlashcards(
 	const body = {
 		model,
 		messages: [
-			{ role: 'system', content: buildSystemPrompt(lang) },
+			{ role: 'system', content: mode === 'single' ? buildSystemPrompt(lang) + '\n\nCRITICAL: Generate EXACTLY 1 card only.' : buildSystemPrompt(lang) },
 			{ role: 'user', content: buildUserPrompt(text) },
 		],
 		temperature: 0.3,

@@ -2,7 +2,7 @@
    RecallFlow AI — Settings Tab
    ============================================= */
 
-import { App, PluginSettingTab, Setting, Notice, setIcon } from 'obsidian';
+import { App, PluginSettingTab, Setting, Notice, setIcon, requestUrl } from 'obsidian';
 import type RecallFlowPlugin from '../main';
 import { DEFAULT_SETTINGS } from '../types';
 import { t, SUPPORTED_LANGUAGES } from '../services/i18n';
@@ -84,7 +84,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 					try {
 						const u = cfg.baseUrl || DEFAULT_SETTINGS.llmConfig.baseUrl;
 						const url = u.endsWith('/') ? u.slice(0,-1)+'/chat/completions' : u+'/chat/completions';
-						await (await import('obsidian')).requestUrl({url,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.apiKey},body:JSON.stringify({model:cfg.model,messages:[{role:'user',content:'hi'}],max_tokens:5})});
+						await requestUrl({url,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.apiKey},body:JSON.stringify({model:cfg.model,messages:[{role:'user',content:'hi'}],max_tokens:5})});
 						new Notice('OK');
 					} catch(e) { new Notice('Fail: '+(e instanceof Error?e.message:String(e))); }
 					finally { btn.setButtonText('Test'); btn.setDisabled(false); }
@@ -141,6 +141,14 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					}),
 			);
+
+		// ---- Today's stats ----
+		new Setting(containerEl)
+			.setName('New cards today: ' + this.plugin.cards.filter(c => { 
+				const d = new Date(c.createdAt); 
+				const t = new Date(); 
+				return d.getFullYear()===t.getFullYear() && d.getMonth()===t.getMonth() && d.getDate()===t.getDate(); 
+			}).length);
 
 		// ---- Heatmap ----
 		new Setting(containerEl).setName(t(lang, 'heatmap-title')).setHeading();

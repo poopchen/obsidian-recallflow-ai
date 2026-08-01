@@ -86,15 +86,9 @@ export default class RecallFlowPlugin extends Plugin {
 					const cursor = editor.getCursor();
 					const content = editor.getValue();
 					menu.addItem((item) => {
-						item
-							.setTitle('\u{1F9E0} RecallFlow: Generate AI flashcard')
-							.setIcon('wand')
-							.onClick(() => {
-								void this.generateFromText(selection, ctx.file, {
-									sourceLineStart: cursor.line,
-									editorContent: content,
-								});
-							});
+    				item.setTitle('\u{1F9E0} RecallFlow: Generate 1 focused card')
+        				.setIcon('wand')
+        				.onClick(() => void this.generateWithPreview(selection, ctx.file, 'single'));
 					});
 				}
 			}),
@@ -138,6 +132,42 @@ export default class RecallFlowPlugin extends Plugin {
 			cards: dueCards,
 		}).open();
 	}
+
+	async generateWithPreview(text: string, file: TFile | null, mode: 'single' | 'multi'): Promise<void> {
+    	const config = this.settings.llmConfig;
+    	if (!config.apiKey) { new Notice('Please configure your LLM API Key first.'); return; }
+		const today = this.getDateKey(new Date());
+		const counts = this.settings.dailyStudyCounts[today] || { newCards: 0, reviewCards: 0 };
+		const remaining = this.settings.maxNewCardsPerDay - counts.newCards;
+		if (remaining <= 0) { new Notice('Daily new card limit reached. Adjust in settings.'); return; }
+
+    	new Notice('Generating...');
+    	try {
+    	    const response = await generateFlashcards(text, config, this.settings.language, mode);
+    	    const { CardPreviewModal } = await import('./ui/cardPreviewModal');
+    	    new CardPreviewModal(this.app, {
+    	        response,
+    	        sourceText: text,
+    	        cards: [],
+    	    }, (data) => {
+    	        const newCards = llmCardsToStoreCards(data.response, file?.name ?? 'unknown', text, generateCardId);
+    	        this.cards.push(...newCards);
+    	        this.saveCardsToDisk();
+    	        const today2 = this.getDateKey(new Date());
+				const c2 = this.settings.dailyStudyCounts[today2] || { newCards:0, reviewCards:0 };
+				c2.newCards += newCards.length;
+				this.settings.dailyStudyCounts[today2] = c2;
+				this.saveSettings();
+				const rem = this.settings.maxNewCardsPerDay - c2.newCards;
+				new Notice('Saved ' + newCards.length + ' card(s). Remaining today: ' + Math.max(0, rem));
+    	    }, async () => {
+    	        return await generateFlashcards(text, config, this.settings.language, mode);
+    	    }).open();
+    	} catch (err) {
+    	    new Notice('Failed: ' + (err instanceof Error ? err.message : String(err)));
+    	}
+	}
+
 
 	/* ================ LLM card generation ================ */
 

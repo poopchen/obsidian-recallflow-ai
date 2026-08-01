@@ -81,6 +81,8 @@ export class CardManageModal extends Modal {
 		searchInput.value = this.searchQuery;
 		searchInput.addEventListener('input', () => {
 			this.searchQuery = searchInput.value;
+			// A new search starts from the first page.
+			this.currentPage = 0;
 			this.renderList();
 		});
 
@@ -102,6 +104,8 @@ export class CardManageModal extends Modal {
 			: this.cards;
 
 		if (filtered.length === 0) {
+			// Keep filteredCards in sync so the pagination bar shows the correct count.
+			this.filteredCards = [];
 			container.createEl('p', {
 				text: 'No cards found.',
 				cls: 'recallflow-manage-empty',
@@ -110,6 +114,12 @@ export class CardManageModal extends Modal {
 		}
 
 		this.filteredCards = filtered;
+		// Clamp the current page so it always points to a valid page for the
+		// current (possibly filtered) list. This keeps pagination stable when
+		// the list shrinks (e.g. after a deletion or narrowing a search) and
+		// preserves the page when navigating via the prev/next buttons.
+		const totalPages = Math.max(1, Math.ceil(filtered.length / this.PAGE_SIZE));
+		this.currentPage = Math.min(this.currentPage, totalPages - 1);
 		const start = this.currentPage * this.PAGE_SIZE;
 		const page = filtered.slice(start, start + this.PAGE_SIZE);
 		for (const card of page) {
@@ -173,9 +183,8 @@ export class CardManageModal extends Modal {
 		}
 	}
 
-	/** Re-render only the card list (preserves search / scroll) */
+	/** Re-render only the card list using the current page (preserves search / scroll) */
 	private renderList(): void {
-		this.currentPage = 0;
 		const pagEl = this.contentEl.querySelector('.recallflow-manage-pagination');
 		if (pagEl) pagEl.remove();
 		const listEl = this.contentEl.querySelector<HTMLElement>(
@@ -263,6 +272,7 @@ export class CardManageModal extends Modal {
 
 		const srcParts = [card.notePath.split('/').pop() || card.notePath];
 		this.addMetaRow(meta, 'Source', srcParts.join('\n'));
+		this.addMetaRow(meta, 'Created', new Date(card.createdAt).toLocaleString());
 
 		const saveBtn = form.createEl('button', {
 			text: '  Save Changes',
