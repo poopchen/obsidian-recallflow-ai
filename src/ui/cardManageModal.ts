@@ -152,6 +152,8 @@ export class CardManageModal extends Modal {
 					? card.answer.slice(0, 60) + '...'
 					: card.answer,
 			);
+			const dateEl = content.createDiv({ cls: 'recallflow-manage-created' });
+			dateEl.setText(new Date(card.createdAt).toLocaleDateString());
 
 			const btnRow = cardEl.createDiv({
 				cls: 'recallflow-manage-actions',

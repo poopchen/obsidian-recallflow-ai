@@ -1,4 +1,4 @@
-import {
+﻿import {
 	Editor,
 	MarkdownView,
 	MarkdownFileInfo,
@@ -27,17 +27,17 @@ export default class RecallFlowPlugin extends Plugin {
 	async onload() {
 		await this.loadPluginData();
 
-		// ── Ribbon icon ──
-		this.addRibbonIcon('crossed-star', 'RecallFlow AI — Start Review', (_evt: MouseEvent) => {
+		// 閳光偓閳光偓 Ribbon icon 閳光偓閳光偓
+		this.addRibbonIcon('crossed-star', 'RecallFlow AI 閳?Start Review', (_evt: MouseEvent) => {
 			this.startReviewSession();
 		});
 
-		// ── Status bar ──
+		// 閳光偓閳光偓 Status bar 閳光偓閳光偓
 		const statusBarEl = this.addStatusBarItem();
 		statusBarEl.setText('RecallFlow AI ready');
 		statusBarEl.addClass('recallflow-status-bar');
 
-		// ── Commands ──
+		// 閳光偓閳光偓 Commands 閳光偓閳光偓
 		this.addCommand({
 			id: 'recallflow-start-review',
 			name: 'Start review session',
@@ -78,7 +78,7 @@ export default class RecallFlowPlugin extends Plugin {
 			},
 		});
 
-		// ── Context menu (right-click) ──
+		// 閳光偓閳光偓 Context menu (right-click) 閳光偓閳光偓
 		this.registerEvent(
 			this.app.workspace.on('editor-menu', (menu: Menu, editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
 				const selection = editor.getSelection();
@@ -94,7 +94,7 @@ export default class RecallFlowPlugin extends Plugin {
 			}),
 		);
 
-		// ── Settings tab ──
+		// 閳光偓閳光偓 Settings tab 閳光偓閳光偓
 		this.addSettingTab(new RecallFlowSettingsTab(this.app, this));
 	}
 
@@ -148,16 +148,15 @@ export default class RecallFlowPlugin extends Plugin {
     	    new CardPreviewModal(this.app, {
     	        response,
     	        sourceText: text,
-    	        cards: [],
-    	    }, (data) => {
+        	    }, (data) => {
     	        const newCards = llmCardsToStoreCards(data.response, file?.name ?? 'unknown', text, generateCardId);
     	        this.cards.push(...newCards);
-    	        this.saveCardsToDisk();
+    	        void this.saveCardsToDisk();
     	        const today2 = this.getDateKey(new Date());
 				const c2 = this.settings.dailyStudyCounts[today2] || { newCards:0, reviewCards:0 };
 				c2.newCards += newCards.length;
 				this.settings.dailyStudyCounts[today2] = c2;
-				this.saveSettings();
+				void this.saveSettings();
 				const rem = this.settings.maxNewCardsPerDay - c2.newCards;
 				new Notice('Saved ' + newCards.length + ' card(s). Remaining today: ' + Math.max(0, rem));
     	    }, async () => {

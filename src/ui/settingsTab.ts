@@ -29,6 +29,50 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			cls: 'recallflow-settings-desc',
 		});
 
+		// ---- About flashcards ----
+		new Setting(containerEl)
+			.setName('闪卡是什么？')
+			.setDesc('闪卡是一种高效的记忆学习方法：正面是问题，反面是答案。你自测后根据记忆情况打分。')
+			.setHeading();
+
+		containerEl.createEl('p', {
+			text: '卡片状态：New（新卡，刚创建未复习）→ Learning（学习中，间隔短）→ Review（已掌握，间隔长）→ Relearning（遗忘，重新快速复习）',
+			cls: 'recallflow-about-text',
+		});
+
+		containerEl.createEl('p', {
+			text: 'FSRS 算法：Free Spaced Repetition Scheduler，目前最精准的间隔重复算法。根据你的评分自动调整记忆稳定性和难度，精确计算下次复习时间。',
+			cls: 'recallflow-about-text',
+		});
+
+		containerEl.createEl('p', {
+			text: '评分规则：1 = 重来（完全忘了）| 2 = 困难 | 3 = 良好 | 4 = 简单',
+			cls: 'recallflow-about-text',
+		});
+
+		// ---- State flow diagram ----
+		const flowPre = containerEl.createEl('pre', { cls: 'recallflow-state-flow' });
+		flowPre.setText([
+			'新卡创建',
+			'  │',
+			'  ▼',
+			'┌──────┐   评分 3/4    ┌──────────┐   评分 3/4    ┌────────┐',
+			'│ New  │ ──────────→ │ Learning │ ──────────→ │ Review │',
+			'└──────┘              └──────────┘              └────────┘',
+			'                         │  ▲                      │  ▲',
+			'                         │  │    评分 1 (Again)     │  │',
+			'                         ▼  └──────────────────────┘  │',
+			'                    ┌─────────────┐                     │',
+			'                    │ Relearning  │── 评分 3/4 ───────→┘',
+			'                    └─────────────┘',
+			'                  (再点 Again 留在此)',
+		].join('\n'));
+
+		containerEl.createEl('p', {
+			text: '例：新卡评 3 进入 Learning，几小时后再次复习 → 再评 3 进入 Review，1天后→间隔逐次增长至数周。若某次评 1（Again），回到 Relearning 短间隔学习。',
+			cls: 'recallflow-about-text',
+		});
+
 		// ---- LLM Section ----
 		new Setting(containerEl).setName(t(lang, 'llm-section')).setHeading();
 

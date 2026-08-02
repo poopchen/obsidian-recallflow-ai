@@ -262,7 +262,9 @@ const translations: Record<string, TranslationMap> = {
 };
 
 export function t(lang: string, key: string): string {
+	// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
 	const map = translations[lang] as Record<string, string> | undefined;
+	// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
 	const en = translations.English as Record<string, string> | undefined;
 	return map?.[key] ?? en?.[key] ?? key;
 }

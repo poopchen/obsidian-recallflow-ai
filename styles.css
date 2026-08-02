@@ -920,7 +920,7 @@ textarea.recallflow-manage-field {
 	white-space: nowrap;
 }
 
-/* ©¤©¤ Card Preview Modal ©¤©¤ */
+/* ï¿½ï¿½ï¿½ï¿½ Card Preview Modal ï¿½ï¿½ï¿½ï¿½ */
 .recallflow-preview-modal .modal-content { max-height: 80vh; overflow-y: auto; }
 .recallflow-preview-source { color: var(--text-muted); font-size: 0.85em; padding: 0.5em 0.8em; background: var(--background-primary-alt); border-radius: 6px; margin-bottom: 1em; }
 .recallflow-preview-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1em; }
@@ -929,3 +929,8 @@ textarea.recallflow-manage-field {
 .recallflow-preview-field:focus { border-color: var(--interactive-accent); outline: none; }
 .recallflow-preview-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1em; }
 .recallflow-preview-btn { padding: 0.4em 1em; border-radius: 6px; border: none; cursor: pointer; font-size: 0.9em; }
+.recallflow-manage-created { font-size: 0.7em; color: var(--text-faint); padding-left: 2em; margin-top: 2px; }
+
+/* About flashcards */
+.recallflow-about-text { color: var(--text-muted); font-size: 0.85em; padding: 0.2em 0; margin: 0; }
+`n.recallflow-state-flow { margin:0; padding:6px 0; font-family:monospace; font-size:0.75em; color:var(--text-muted); background:transparent; border:none; line-height:1.35; overflow-x:auto; }

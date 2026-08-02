@@ -78,13 +78,13 @@ const btnRow = el.createDiv({ cls: "recallflow-preview-actions" });
 
 const reBtn = btnRow.createEl("button", { text: "  Regenerate", cls: "recallflow-preview-btn" });
 setIcon(reBtn, "reset");
-reBtn.addEventListener("click", async () => {
+reBtn.addEventListener("click", () => { void (async () => {
 reBtn.disabled = true; reBtn.setText("  Generating...");
 const resp = await this.onRegenerate();
 if (resp) { this.cards = resp.cards.map(c => ({ type: c.type, question: c.question, answer: c.answer, options: c.options ? [...c.options] : undefined })); this.data.response = resp; }
 reBtn.disabled = false; reBtn.setText("  Regenerate");
 this.render();
-});
+})(); });
 
 const okBtn = btnRow.createEl("button", { text: "  Confirm", cls: "recallflow-preview-btn mod-cta" });
 setIcon(okBtn, "check");
