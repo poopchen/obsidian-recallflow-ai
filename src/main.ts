@@ -13,6 +13,7 @@ import { RecallFlowSettingsTab } from './ui/settingsTab';
 import { ReviewModal } from './ui/reviewModal';
 import { generateFlashcards, llmCardsToStoreCards } from './services/llmService';
 import { getStudyQueue } from './services/fsrsService';
+import { t } from './services/i18n';
 
 let cardIdCounter = 0;
 function generateCardId(): string {
@@ -266,29 +267,26 @@ export default class RecallFlowPlugin extends Plugin {
 	 * Reset all cards reviewed today back to "New" state (due = now).
 	 * Returns the number of cards reset.
 	 */
-	async rerunTodayCards(): Promise<number> {
-		const now = Date.now();
+	async rerunTodayCards(): Promise<void> {
 		const todayStart = new Date();
 		todayStart.setHours(0, 0, 0, 0);
 		const startOfDay = todayStart.getTime();
 
-		let count = 0;
-		for (const card of this.cards) {
-			if (card.lastReview && card.lastReview >= startOfDay) {
-				card.state = 0;
-				card.due = now;
-				card.stability = 0;
-				card.difficulty = 0;
-				card.repetition = 0;
-				card.lapses = 0;
-				card.lastReview = undefined;
-				count++;
-			}
+		const todayCards = this.cards.filter(
+			(c) => c.lastReview && c.lastReview >= startOfDay,
+		);
+
+		if (todayCards.length === 0) {
+			const lang = this.settings.language || 'English';
+			new Notice(t(lang, 'noReviewedCardsTodayNotice'));
+			return;
 		}
-		if (count > 0) {
-			await this.saveCardsToDisk();
-		}
-		return count;
+
+		new ReviewModal(this.app, {
+			plugin: this,
+			cards: todayCards,
+			isCrammingMode: true,
+		}).open();
 	}
 
 	/**

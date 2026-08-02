@@ -177,12 +177,12 @@ export function getStudyQueue(
 	now: number = Date.now(),
 ): Card[] {
 	const reviews = cards
-		.filter((card) => card.state !== 0 && card.due <= now)
+		.filter((card) => card.repetition > 0 && card.due <= now)
 		.sort((a, b) => a.due - b.due)
 		.slice(0, limits.maxReviewCardsPerDay);
 
 	const newCards = cards
-		.filter((card) => card.state === 0)
+		.filter((card) => card.repetition === 0)
 		.sort((a, b) => a.createdAt - b.createdAt)
 		.slice(0, limits.maxNewCardsPerDay);
 

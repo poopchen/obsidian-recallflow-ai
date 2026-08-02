@@ -47,6 +47,18 @@
 	font-size: 0.9em;
 }
 
+/* Cramming mode tag */
+.recallflow-cramming-tag {
+	display: inline-block;
+	background: #ff6b35;
+	color: #fff;
+	padding: 0.15em 0.6em;
+	border-radius: 4px;
+	font-size: 0.85em;
+	font-weight: 600;
+	margin-left: 0.5em;
+}
+
 /* Card container */
 .recallflow-card {
 	background: var(--rf-card-bg);
@@ -524,6 +536,46 @@
 }
 
 .recallflow-summary-btn:hover {
+	background: var(--interactive-accent-hover);
+}
+
+/* Cramming navigation */
+.recallflow-cramming-nav {
+	display: flex;
+	justify-content: center;
+	gap: 1em;
+	margin-top: 1.5em;
+}
+
+.recallflow-cramming-btn {
+	padding: 0.5em 1.2em;
+	border-radius: 20px;
+	border: 2px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: 0.95em;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.15s ease;
+}
+
+.recallflow-cramming-btn:hover:not(:disabled) {
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+
+.recallflow-cramming-btn:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.recallflow-cramming-btn.cramming-finish {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: var(--interactive-accent);
+}
+
+.recallflow-cramming-btn.cramming-finish:hover {
 	background: var(--interactive-accent-hover);
 }
 
@@ -1027,5 +1079,5 @@ textarea.recallflow-manage-field {
 .recallflow-manage-created { font-size: 0.7em; color: var(--text-faint); padding-left: 2em; margin-top: 2px; }
 
 /* About flashcards */
-.recallflow-about-text { color: var(--text-muted); font-size: 0.85em; padding: 0.2em 0; margin: 0; }
+.recallflow-about-card{background:var(--background-secondary);border:1px solid var(--background-modifier-border);border-radius:10px;padding:1.2em 1.4em;margin-bottom:1.2em}.recallflow-about-text { color: var(--text-muted); font-size: 0.85em; padding: 0.2em 0; margin: 0; }
 `n.recallflow-state-flow { margin:0; padding:6px 0; font-family:monospace; font-size:0.75em; color:var(--text-muted); background:transparent; border:none; line-height:1.35; overflow-x:auto; }

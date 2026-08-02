@@ -33,7 +33,14 @@ export type TranslationKey =
 	| 'rating-easy'
 	| 'support-section'
 	| 'support-desc'
-	| 'support-btn';
+	| 'support-btn'
+	| 'crammingModeTag'
+	| 'noReviewedCardsTodayNotice'
+	| 'prevCard'
+	| 'nextCard'
+	| 'finishCramming'
+	| 'aiFlowDesc'
+	| 'fsrsStateDesc';
 
 type TranslationMap = Partial<Record<TranslationKey, string>>;
 
@@ -60,7 +67,7 @@ const translations: Record<string, TranslationMap> = {
 		'heatmap-more': 'More',
 		'manage-section': 'Flashcard management',
 		'rerun-name': 'Rerun today\u2019s cards',
-		'rerun-desc': 'Reset all cards reviewed today to state "New" so they appear again in the review queue.',
+		'rerun-desc': 'Cram review: re-quiz today cards without affecting their FSRS schedule.',
 		'rerun-btn': 'Rerun',
 		'rerun-reset-notice': 'Reset {count} card(s) \u2014 they will appear again in review.',
 		'rerun-none-notice': 'No cards reviewed today to reset.',
@@ -74,6 +81,13 @@ const translations: Record<string, TranslationMap> = {
 		'support-section': 'Support RecallFlow AI',
 		'support-desc': 'If you find this plugin helpful, consider supporting its development.',
 		'support-btn': 'Ko-fi.com/chongpochen',
+		'crammingModeTag': '\u{1F525} Cramming Mode',
+		'noReviewedCardsTodayNotice': 'No cards reviewed today. Please complete regular review first!',
+		'prevCard': '\u2B05\uFE0F Previous',
+		'nextCard': 'Next \u27A1\uFE0F',
+		'finishCramming': '\uD83C\uDF89 Finish Cramming',
+		'aiFlowDesc': 'RecallFlow AI helps you build a fast memory system: right-click to generate cards via AI; configure daily new/review limits in settings; the review modal auto-selects cards based on FSRS; click Rerun for cramming mode with free navigation, never polluting algorithm data.',
+		'fsrsStateDesc': 'Cards follow the FSRS spaced repetition algorithm with 4 lifecycle states: New (first test) to Learning; with memory consolidation to Review; if forgotten, cards enter Relearning for rapid reinforcement until re-mastered.',
 	},
 	'中文': {
 		'settings-title': 'RecallFlow AI 设置',

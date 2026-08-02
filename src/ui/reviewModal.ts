@@ -11,6 +11,7 @@ import { t, type TranslationKey } from '../services/i18n';
 interface ReviewModalOptions {
 	plugin: RecallFlowPlugin;
 	cards: Card[];
+	isCrammingMode?: boolean;
 }
 
 export class ReviewModal extends Modal {
@@ -18,6 +19,7 @@ export class ReviewModal extends Modal {
 	private cards: Card[];
 	private currentIndex = 0;
 	private showingAnswer = false;
+	private isCrammingMode: boolean;
 
 	// ---- Interactive input state ----
 	/** For choice cards: index of the option the user tapped (-1 = not answered) */
@@ -30,6 +32,8 @@ export class ReviewModal extends Modal {
 	private correctCount = 0;
 	private incorrectCount = 0;
 	private currentCardIsCorrect = false;
+	/** Cache answered state per card id during cramming mode. */
+	private userAnswersMap = new Map<string, { isAnswered: boolean; isCorrect: boolean }>();
 
 	/** Labels for choice card options */
 	private readonly CHOICE_LABELS = ['A', 'B', 'C', 'D'];
@@ -38,6 +42,7 @@ export class ReviewModal extends Modal {
 		super(app);
 		this.plugin = options.plugin;
 		this.cards = options.cards;
+		this.isCrammingMode = options.isCrammingMode ?? false;
 	}
 
 	onOpen(): void {
@@ -110,7 +115,13 @@ export class ReviewModal extends Modal {
 			text: `  \u{2022}  ${badge}`,
 			cls: 'recallflow-type-badge',
 		});
-	}
+	
+		if (this.isCrammingMode) {
+			headerEl.createSpan({
+				text: t(this.plugin.settings.language || 'English', 'crammingModeTag'),
+				cls: 'recallflow-cramming-tag',
+			});
+		}}
 
 
 	private renderCardBody(container: HTMLElement, card: Card): void {
@@ -429,6 +440,12 @@ export class ReviewModal extends Modal {
 
 	private renderRatingButtons(container: HTMLElement, card: Card): void {
 		const lang = this.plugin.settings.language || 'English';
+
+		if (this.isCrammingMode) {
+			this.renderCrammingNav(container, lang);
+			return;
+		}
+
 		const btnGroup = container.createDiv({
 			cls: 'recallflow-rating-group',
 		});
@@ -454,6 +471,64 @@ export class ReviewModal extends Modal {
 				void this.handleRating(r.rating, card);
 			});
 		}
+	}
+
+	private renderCrammingNav(container: HTMLElement, lang: string): void {
+		const navGroup = container.createDiv({ cls: 'recallflow-cramming-nav' });
+
+		const prevBtn = navGroup.createEl('button', {
+			text: t(lang, 'prevCard'),
+			cls: 'recallflow-cramming-btn',
+		});
+		if (this.currentIndex === 0) prevBtn.disabled = true;
+		prevBtn.addEventListener('click', () => this.goCrammingCard(-1));
+
+		const isLast = this.currentIndex >= this.cards.length - 1;
+		const nextBtn = navGroup.createEl('button', {
+			text: isLast ? t(lang, 'finishCramming') : t(lang, 'nextCard'),
+			cls: `recallflow-cramming-btn ${isLast ? 'cramming-finish' : ''}`,
+		});
+		nextBtn.addEventListener('click', () => {
+			// Save this card's answer before advancing
+			const cur = this.cards[this.currentIndex]!;
+			this.userAnswersMap.set(cur.id, {
+				isAnswered: true,
+				isCorrect: this.currentCardIsCorrect,
+			});
+			// Count after recording
+			this.currentCardIsCorrect ? this.correctCount++ : this.incorrectCount++;
+			if (isLast) {
+				this.currentIndex++;
+				this.showingAnswer = false;
+				this.renderCurrentCard();
+			} else {
+				this.goCrammingCard(1);
+			}
+		});
+	}
+
+	private goCrammingCard(delta: number): void {
+		// Save current answer state before navigating
+		const curCard = this.cards[this.currentIndex];
+		if (curCard && this.showingAnswer) {
+			this.userAnswersMap.set(curCard.id, {
+				isAnswered: true,
+				isCorrect: this.currentCardIsCorrect,
+			});
+		}
+		// Move
+		this.selectedOptionIndex = -1;
+		this.qaUserAnswer = '';
+		this.clozeUserAnswers = [];
+		this.currentIndex += delta;
+		// Restore previous answer if exists
+		const prevCard = this.cards[this.currentIndex];
+		const prev = prevCard ? this.userAnswersMap.get(prevCard.id) : undefined;
+		this.showingAnswer = prev?.isAnswered ?? false;
+		if (prev?.isAnswered) {
+			this.currentCardIsCorrect = prev.isCorrect;
+		}
+		this.renderCurrentCard();
 	}
 
 
