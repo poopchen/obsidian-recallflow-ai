@@ -257,6 +257,13 @@
 	color: #34c759;
 }
 
+.recallflow-qa-answer-text {
+	display: block;
+	margin-top: 0.4em;
+	line-height: 1.6;
+	word-break: break-word;
+}
+
 .recallflow-qa-correct-answer.qa-wrong {
 	background: rgba(255, 59, 48, 0.08);
 	color: #ff3b30;
@@ -327,14 +334,27 @@
 
 /* ── Cloze card: fill-in-blanks ── */
 .recallflow-cloze-blank-result.blank-correct {
-	background: rgba(52, 199, 89, 0.15);
+	background: rgba(52, 199, 89, 0.10);
 	color: #34c759;
 }
 
 .recallflow-cloze-blank-result.blank-wrong {
-	background: rgba(255, 59, 48, 0.15);
+	background: rgba(255, 59, 48, 0.10);
 	color: #ff3b30;
-	text-decoration: line-through 1px #ff3b30;
+}
+
+/* Stripped wrong user answer */
+.recallflow-cloze-blank-result.blank-user-wrong {
+	text-decoration: line-through;
+	color: #ff3b30;
+}
+
+/* Correct answer hint beside wrong blank */
+.recallflow-cloze-correct-hint {
+	display: inline-block;
+	color: #34c759;
+	font-weight: 500;
+	padding: 0.1em 0;
 }
 
 /* ── Choice card options ── */
@@ -388,10 +408,32 @@
 	flex-shrink: 0;
 }
 
-/* Wrong answer highlight */
+/* ---- Correct answer highlight ---- */
+.recallflow-choice-text {
+	flex: 1;
+}
+
+/* Result icon (✅ / ❌) */
+.recallflow-choice-icon {
+	margin-left: auto;
+	font-size: 1.1em;
+	flex-shrink: 0;
+}
+
+.recallflow-choice-btn.choice-correct {
+	border-color: #34c759;
+	background: rgba(52, 199, 89, 0.10);
+}
+
+.recallflow-choice-btn.choice-correct .recallflow-choice-label {
+	background: #34c759;
+	color: #fff;
+}
+
+/* ---- Wrong (user-selected) highlight ---- */
 .recallflow-choice-btn.choice-wrong {
 	border-color: #ff3b30;
-	background: rgba(255, 59, 48, 0.1);
+	background: rgba(255, 59, 48, 0.10);
 }
 
 .recallflow-choice-btn.choice-wrong .recallflow-choice-label {
@@ -425,11 +467,64 @@
 	margin: 2em 0 1em;
 }
 
-.recallflow-summary-stats {
+/* ---- Review Summary (completion) ---- */
+.recallflow-summary-title {
 	text-align: center;
-	font-size: 1.1em;
-	color: var(--rf-text-muted);
+	margin: 1em 0 1.5em;
+	font-size: 1.3em;
+}
+
+.recallflow-summary-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
 	margin-bottom: 1.5em;
+}
+
+.recallflow-summary-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 1em 0.5em;
+	border-radius: 10px;
+	background: var(--background-primary-alt);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.recallflow-summary-icon {
+	font-size: 1.5em;
+}
+
+.recallflow-summary-value {
+	font-size: 1.4em;
+	font-weight: 700;
+	color: var(--text-normal);
+}
+
+.recallflow-summary-label {
+	font-size: 0.8em;
+	color: var(--text-muted);
+}
+
+.recallflow-summary-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 20px auto 0;
+	padding: 10px 36px;
+	font-size: 1.1em;
+	font-weight: 600;
+	border: none;
+	border-radius: 24px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.recallflow-summary-btn:hover {
+	background: var(--interactive-accent-hover);
 }
 
 /* Status bar */

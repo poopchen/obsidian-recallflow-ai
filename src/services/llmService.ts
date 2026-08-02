@@ -33,6 +33,8 @@ Rules:
 - Generate a MIX of all three card types:
   1. "qa" (question & answer): one concise question, one precise answer.
   2. "cloze" (fill-in-the-blank): question has 1–3 key terms replaced with {____}.
+      CRITICAL: For cloze cards, "answer" MUST be a JSON array of strings — one string per blank, in order.
+      Example: 3 blanks → answer MUST be ["term1", "term2", "term3"], NOT a single joined string.
   3. "choice" (multiple choice): question + 4 answer options (one correct, three plausible distractors).
      The correct answer must be included in the options array. Shuffle the correct answer
      among the 4 options randomly — do NOT always put it first.
@@ -48,7 +50,7 @@ JSON Schema:
     {
       "type": "qa" | "cloze" | "choice",
       "question": "string (the question or cloze sentence in ${language})",
-      "answer": "string (the answer, the blanked-out term(s), or the correct option in ${language})",
+      "answer": "string (for qa/choice) | ["term1", "term2"] (for cloze — array per blank)",
       "options": ["string", "string", "string", "string"]
     }
   ]
@@ -95,14 +97,19 @@ function parseLLMResponse(raw: string): LLMFlashcardResponse {
 			// Default unknown types to qa
 			card.type = 'qa';
 		}
+		if (card.type === 'cloze' && Array.isArray(card.answer)) {
+			if (card.answer.length === 0) {
+				throw new Error('Cloze card must have at least one answer in the array');
+			}
+		}
 		if (card.type === 'choice') {
 			if (!Array.isArray(card.options) || card.options.length !== 4) {
 				throw new Error('Choice card must have exactly 4 options');
 			}
 			// Verify the correct answer is in the options
-			if (!card.options.includes(card.answer)) {
+			if (!card.options.includes(card.answer as string)) {
 				// If LLM forgot to include the answer, add it and drop the last option
-				card.options[3] = card.answer;
+				card.options[3] = card.answer as string;
 			}
 		}
 	}

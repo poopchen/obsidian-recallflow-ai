@@ -18,7 +18,7 @@ export interface Card {
 	/** The question / front text */
 	question: string;
 	/** The answer / back text */
-	answer: string;
+	answer: string | string[];
 	/** For choice cards: the 4 options presented */
 	options?: string[];
 	/** Source markdown note content (optional, used when generating) */
@@ -63,6 +63,8 @@ export interface PluginSettings {
 	dailyStudyCounts: Record<string, DailyStudyCount>;
 	/** Language for generated flashcards, e.g. "English", "中文", "日本語" */
 	language: string;
+	/** Daily total reviewed cards: key = "YYYY-MM-DD", value = count */
+	reviewLogs: Record<string, number>;
 }
 
 /** Complete data persisted by the plugin. */
@@ -81,6 +83,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	dailyStats: {},
 	dailyStudyCounts: {},
 	language: 'English',
+	reviewLogs: {},
 };
 
 /** Response schema from LLM */
@@ -88,7 +91,7 @@ export interface LLMFlashcardResponse {
 	cards: Array<{
 		type: CardType;
 		question: string;
-		answer: string;
+		answer: string | string[];
 		clozePosition?: number;
 		/** For choice cards: the 4 options (distractors + correct answer) */
 		options?: string[];

@@ -26,6 +26,10 @@ export class ReviewModal extends Modal {
 	private qaUserAnswer = '';
 	/** For cloze cards: user's answers for each blank */
 	private clozeUserAnswers: string[] = [];
+	private startTime = 0;
+	private correctCount = 0;
+	private incorrectCount = 0;
+	private currentCardIsCorrect = false;
 
 	/** Labels for choice card options */
 	private readonly CHOICE_LABELS = ['A', 'B', 'C', 'D'];
@@ -40,6 +44,7 @@ export class ReviewModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 		contentEl.addClass('recallflow-review-modal');
+		this.startTime = Date.now();
 		this.renderCurrentCard();
 		this.registerKeyBindings();
 	}
@@ -194,15 +199,16 @@ export class ReviewModal extends Modal {
 		});
 		const isCorrect = this.isAnswerCorrect(
 			this.qaUserAnswer,
-			card.answer,
+			typeof card.answer === 'string' ? card.answer : card.answer.join(' '),
 		);
 
+		this.currentCardIsCorrect = isCorrect;
 		correctDiv.addClass(isCorrect ? 'qa-correct' : 'qa-wrong');
 		if (isCorrect) {
-			correctDiv.createEl('strong', { text: 'correct' });
-		}else{
-			correctDiv.createEl('strong', { text: '\u274C Incorrect. The correct answer is:' });
-			correctDiv.createSpan({ text: ` ${card.answer}` });
+			correctDiv.createEl('strong', { text: '\u2705 Correct!' });
+		} else {
+			correctDiv.createEl('strong', { text: '\u274C Incorrect\uFF0C\u6B63\u786E\u7B54\u6848\uFF1A' });
+			correctDiv.createEl('div', { text: typeof card.answer === 'string' ? card.answer : card.answer.join(' ; '), cls: 'recallflow-qa-answer-text' });
 		}
 		
 	}
@@ -232,8 +238,9 @@ export class ReviewModal extends Modal {
 		return parts;
 	}
 
-	private splitClozeAnswers(answer: string): string[] {
-		return answer.split(/[,;、\s]+/).filter(Boolean);
+	/** Normalize card.answer: cloze cards always store string[], return as-is. */
+	private getClozeAnswers(card: Card): string[] {
+		return Array.isArray(card.answer) ? card.answer : [String(card.answer)];
 	}
 
 	private renderClozeInput(container: HTMLElement, card: Card): void {
@@ -301,7 +308,7 @@ export class ReviewModal extends Modal {
 
 	private renderClozeAnswer(container: HTMLElement, card: Card): void {
 		const blanks = this.parseClozeBlanks(card.question);
-		const correctParts = this.splitClozeAnswers(card.answer);
+		const correctParts = this.getClozeAnswers(card);
 		const parts = card.question.split(/\{?_{3,}\}?/);
 		const resultContainer = container.createDiv({
 			cls: 'recallflow-cloze-result',
@@ -312,7 +319,7 @@ export class ReviewModal extends Modal {
 			);
 			if (i < blanks.length) {
 				const userAns = this.clozeUserAnswers[i] ?? '';
-				const correctAns = correctParts[i] ?? card.answer;
+				const correctAns = correctParts[i] ?? '';
 				const match = userAns.trim().toLowerCase() === correctAns.trim().toLowerCase();
 				const span = resultContainer.createEl('span', {
 					cls: `recallflow-cloze-blank-result ${match ? 'blank-correct' : 'blank-wrong'}`,
@@ -320,19 +327,25 @@ export class ReviewModal extends Modal {
 				if (match) {
 					span.setText(userAns || '(empty)');
 				} else {
-					span.setText(`${userAns || '(empty)'} \u2192 ${correctAns}`);
+					span.setText(userAns || '(empty)');
+					span.addClass('blank-user-wrong');
+					resultContainer.createSpan({
+						text: ` 正确答案: ${correctAns}`,
+						cls: 'recallflow-cloze-correct-hint',
+					});
 				}
 			}
 		}
 		const allCorrect = blanks.every((_, i) => {
 			const u = this.clozeUserAnswers[i] ?? '';
-			const c = correctParts[i] ?? card.answer;
+			const c = correctParts[i] ?? '';
 			return u.trim().toLowerCase() === c.trim().toLowerCase();
 		});
 		const feedbackEl = container.createDiv({
 			cls: `recallflow-choice-feedback ${allCorrect ? 'feedback-correct' : 'feedback-wrong'}`,
 		});
-		feedbackEl.setText(allCorrect ? '\u2705 All correct!' : '\u274C Some blanks are wrong');
+		this.currentCardIsCorrect = allCorrect;
+		feedbackEl.setText(allCorrect ? '\u2705 All correct!' : '\u274C Incorrect');
 	}
 
 	/* ---- Choice card options ---- */
@@ -350,27 +363,43 @@ export class ReviewModal extends Modal {
 				cls: 'recallflow-choice-btn',
 			});
 
-			// Option label (A/B/C/D) + text
-			const labelSpan = btn.createSpan({
+			// Option label (A/B/C/D)
+			btn.createSpan({
 				text: label,
 				cls: 'recallflow-choice-label',
 			});
-			btn.createSpan({ text: ` ${opt}` });
+
+			// Option text
+			btn.createSpan({
+				text: ` ${opt}`,
+				cls: 'recallflow-choice-text',
+			});
 
 			if (this.showingAnswer) {
-				// Highlight phase
+				// --- Highlight phase ---
 				const isCorrect = opt === card.answer;
 				const isSelected = i === this.selectedOptionIndex;
 
 				if (isCorrect) {
 					btn.addClass('choice-correct');
+					// ✅ icon after correct answer
+					btn.createSpan({
+						text: '\u2705',
+						cls: 'recallflow-choice-icon',
+					});
 				} else if (isSelected) {
 					btn.addClass('choice-wrong');
+					// ❌ icon after wrong user selection
+					btn.createSpan({
+						text: '\u274C',
+						cls: 'recallflow-choice-icon',
+					});
 				}
 
+				// Freeze all buttons after answering
 				btn.disabled = true;
 			} else {
-				// Selection phase
+				// --- Selection phase ---
 				btn.addEventListener('click', () => {
 					this.selectedOptionIndex = i;
 					this.showingAnswer = true;
@@ -384,14 +413,15 @@ export class ReviewModal extends Modal {
 			const isCorrect =
 				this.selectedOptionIndex >= 0 &&
 				card.options?.[this.selectedOptionIndex] === card.answer;
+			this.currentCardIsCorrect = isCorrect;
 			const feedbackEl = container.createDiv({
 				cls: `recallflow-choice-feedback ${isCorrect ? 'feedback-correct' : 'feedback-wrong'}`,
 			});
 			if (isCorrect) {
-				feedbackEl.setText('\u2705 Correct!');
+				feedbackEl.setText('Correct!');
 			} else {
 				feedbackEl.setText(
-					`\u274C Incorrect. The correct answer is: ${card.answer}`,
+					`\u274C Incorrect\uFF0C\u6B63\u786E\u7B54\u6848\uFF1A ${card.answer as string}`,
 				);
 			}
 		}
@@ -499,6 +529,8 @@ export class ReviewModal extends Modal {
 		this.selectedOptionIndex = -1;
 		this.qaUserAnswer = '';
 		this.clozeUserAnswers = [];
+		if (this.currentCardIsCorrect) this.correctCount++;
+		else this.incorrectCount++;
 		this.currentIndex++;
 		this.showingAnswer = false;
 		this.renderCurrentCard();
@@ -507,20 +539,38 @@ export class ReviewModal extends Modal {
 	/* ---- Summary ---- */
 
 	private renderSummary(container: HTMLElement): void {
+		const elapsed = Date.now() - this.startTime;
+		const mins = Math.floor(elapsed / 60000);
+		const secs = Math.floor((elapsed % 60000) / 1000);
+		const timeStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+		const total = this.correctCount + this.incorrectCount;
+		const pct = total > 0 ? Math.round((this.correctCount / total) * 100) : 0;
+
 		container.createEl('h2', {
 			text: '\u{1F389} Review Complete!',
-			cls: 'recallflow-done-message',
+			cls: 'recallflow-summary-title',
 		});
-		const stats = container.createDiv({
-			cls: 'recallflow-summary-stats',
-		});
-		stats.createEl('p', {
-			text: 'All cards reviewed. Great job!',
-		});
+
+		const grid = container.createDiv({ cls: 'recallflow-summary-grid' });
+		this.addStatItem(grid, '\u23F1', timeStr, 'Duration');
+		this.addStatItem(grid, '\u2705', String(this.correctCount), 'Correct');
+		this.addStatItem(grid, '\u274C', String(this.incorrectCount), 'Incorrect');
+		this.addStatItem(grid, '\u{1F4CA}', `${pct}%`, 'Accuracy');
+
 		const closeBtn = container.createEl('button', {
-			text: 'Close',
-			cls: 'mod-cta',
+			text: 'Done',
+			cls: 'recallflow-summary-btn',
 		});
 		closeBtn.addEventListener('click', () => this.close());
+
+		// Update heatmap
+		void this.plugin.trackReviewLog(total);
+	}
+
+	private addStatItem(container: HTMLElement, icon: string, value: string, label: string): void {
+		const item = container.createDiv({ cls: 'recallflow-summary-item' });
+		item.createSpan({ text: icon, cls: 'recallflow-summary-icon' });
+		item.createSpan({ text: value, cls: 'recallflow-summary-value' });
+		item.createSpan({ text: label, cls: 'recallflow-summary-label' });
 	}
 }

@@ -258,7 +258,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 	 */
 	private renderHeatmap(container: HTMLElement): void {
 		const lang = this.plugin.settings.language || 'English';
-		const stats = this.plugin.settings.dailyStats ?? {};
+		const stats = this.plugin.settings.reviewLogs ?? {};
 		const now = new Date();
 
 		// Find the max count for color scaling
@@ -347,7 +347,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			});
 			square.setAttr(
 				'title',
-				`${dateStr}: ${count} correct answer(s)`,
+				`${dateStr}: ${count} card(s) reviewed`,
 			);
 			dayCursor.setDate(dayCursor.getDate() + 1);
 		}

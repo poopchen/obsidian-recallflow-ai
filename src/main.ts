@@ -233,6 +233,16 @@ export default class RecallFlowPlugin extends Plugin {
 		await this.saveSettings();
 	}
 
+	/**
+	 * Record total reviewed cards for today's heatmap update.
+	 * Call from review modal on session complete.
+	 */
+	async trackReviewLog(count: number): Promise<void> {
+		const key = this.getDateKey(new Date());
+		this.settings.reviewLogs[key] = (this.settings.reviewLogs[key] ?? 0) + count;
+		await this.saveSettings();
+	}
+
 	/** Record one completed rating so daily limits apply across sessions. */
 	async trackStudiedCard(wasNew: boolean): Promise<void> {
 		const key = this.getDateKey(new Date());
@@ -315,6 +325,7 @@ export default class RecallFlowPlugin extends Plugin {
 				data?.maxReviewCardsPerDay ?? DEFAULT_SETTINGS.maxReviewCardsPerDay,
 			dailyStats: data?.dailyStats ?? {},
 			dailyStudyCounts: data?.dailyStudyCounts ?? {},
+			reviewLogs: data?.reviewLogs ?? {},
 			language: data?.language ?? DEFAULT_SETTINGS.language,
 		};
 		this.cards = Array.isArray(data?.cards) ? data.cards : [];
@@ -326,9 +337,11 @@ export default class RecallFlowPlugin extends Plugin {
 			llmConfig: { ...this.settings.llmConfig },
 			dailyStats: { ...this.settings.dailyStats },
 			dailyStudyCounts: { ...this.settings.dailyStudyCounts },
+			reviewLogs: { ...this.settings.reviewLogs },
 			cards: this.cards.map((card) => ({
 				...card,
 				options: card.options ? [...card.options] : undefined,
+				answer: Array.isArray(card.answer) ? [...card.answer] : card.answer,
 			})),
 		};
 	}

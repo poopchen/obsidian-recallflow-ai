@@ -10,7 +10,7 @@ response: LLMFlashcardResponse;
 sourceText: string;
 }
 
-type EditableCard = { type: CardType; question: string; answer: string; options?: string[] };
+type EditableCard = { type: CardType; question: string; answer: string | string[]; options?: string[] };
 
 export class CardPreviewModal extends Modal {
 private data: PreviewData;
@@ -23,7 +23,7 @@ super(app);
 this.data = data;
 this.onConfirm = onConfirm;
 this.onRegenerate = onRegenerate;
-this.cards = data.response.cards.map(c => ({ type: c.type, question: c.question, answer: c.answer, options: c.options ? [...c.options] : undefined }));
+this.cards = data.response.cards.map(c => ({ type: c.type, question: c.question, answer: Array.isArray(c.answer) ? [...c.answer] : c.answer, options: c.options ? [...c.options] : undefined }));
 }
 
 onOpen(): void { this.contentEl.empty(); this.contentEl.addClass("recallflow-preview-modal"); this.render(); }
@@ -57,7 +57,7 @@ qEl.addEventListener("input", () => { c.question = qEl.value; });
 // Answer
 const aLabel = cardEl.createEl("label", { text: "Answer", cls: "recallflow-preview-label" });
 const aEl = cardEl.createEl("textarea", { cls: "recallflow-preview-field", attr: { rows: "1" } });
-aEl.value = c.answer;
+aEl.value = Array.isArray(c.answer) ? c.answer.join(" ; ") : c.answer;
 aEl.addEventListener("input", () => { c.answer = aEl.value; });
 
 // Options (choice only)

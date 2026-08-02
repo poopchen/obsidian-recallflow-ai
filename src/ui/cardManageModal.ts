@@ -91,6 +91,12 @@ export class CardManageModal extends Modal {
 		this.renderPagination(contentEl);
 	}
 
+
+	/** Get display text for an answer (string or string[]). */
+	private answerText(a: string | string[]): string {
+		return Array.isArray(a) ? a.join(' ; ') : a;
+	}
+
 	private renderCardList(container: HTMLElement): void {
 		container.empty();
 
@@ -99,7 +105,7 @@ export class CardManageModal extends Modal {
 			? this.cards.filter(
 					(c) =>
 						c.question.toLowerCase().includes(query) ||
-						c.answer.toLowerCase().includes(query),
+						this.answerText(c.answer).toLowerCase().includes(query),
 			  )
 			: this.cards;
 
@@ -148,9 +154,9 @@ export class CardManageModal extends Modal {
 
 			const aEl = content.createDiv({ cls: 'recallflow-manage-answer' });
 			aEl.setText(
-				card.answer.length > 60
-					? card.answer.slice(0, 60) + '...'
-					: card.answer,
+				this.answerText(card.answer).length > 60
+					? this.answerText(card.answer).slice(0, 60) + '...'
+					: this.answerText(card.answer),
 			);
 			const dateEl = content.createDiv({ cls: 'recallflow-manage-created' });
 			dateEl.setText(new Date(card.createdAt).toLocaleDateString());
@@ -240,7 +246,7 @@ export class CardManageModal extends Modal {
 			cls: 'recallflow-manage-field',
 			attr: { rows: '2' },
 		});
-		aInput.value = card.answer;
+		aInput.value = this.answerText(card.answer);
 
 		let optInputs: HTMLInputElement[] = [];
 		if (card.type === 'choice' && card.options) {
@@ -331,7 +337,7 @@ export class CardManageModal extends Modal {
 		options: string[],
 	): Promise<void> {
 		card.question = question;
-		card.answer = answer;
+		card.answer = card.type === 'cloze' ? answer.split(/[;、，；]+/).map(s => s.trim()).filter(Boolean) : answer;
 		if (card.type === 'choice') card.options = options;
 		await this.plugin.updateCard(card);
 		this.editingIndex = -1;
