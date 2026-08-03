@@ -1,4 +1,5 @@
 export type TranslationKey =
+	// settings tab
 	| 'settings-title'
 	| 'settings-desc'
 	| 'llm-section'
@@ -8,6 +9,13 @@ export type TranslationKey =
 	| 'api-key-desc'
 	| 'model'
 	| 'model-desc'
+	| 'test-connection'
+	| 'test-connection-desc'
+	| 'test-btn'
+	| 'notice-enter-api-key'
+	| 'test-loading'
+	| 'notice-test-ok'
+	| 'notice-test-fail'
 	| 'language'
 	| 'language-desc'
 	| 'study-limits-section'
@@ -27,6 +35,9 @@ export type TranslationKey =
 	| 'edit-name'
 	| 'edit-desc'
 	| 'edit-btn'
+	| 'recallflow-summary-title'
+	| 'aiFlowTitle'
+	| 'fsrsStateDescTitle'
 	| 'rating-again'
 	| 'rating-hard'
 	| 'rating-good'
@@ -63,6 +74,7 @@ type TranslationMap = Partial<Record<TranslationKey, string>>;
 
 const translations: Record<string, TranslationMap> = {
 	English: {
+		// settings tab
 		'settings-title': 'RecallFlow AI settings',
 		'settings-desc': 'Configure your LLM connection and daily study limits.',
 		'llm-section': 'LLM connection',
@@ -72,6 +84,13 @@ const translations: Record<string, TranslationMap> = {
 		'api-key-desc': 'Stored locally in this vault by Obsidian.',
 		'model': 'Model',
 		'model-desc': 'For example: gpt-4o, claude-3-5-sonnet, or deepseek-chat.',
+		'test-connection': 'Test connection',
+		'test-connection-desc': "Test the LLM connection with the current settings. If it fails, check your API key and base URL.",
+		'test-btn': 'Test',
+		'notice-enter-api-key': 'Please enter your API key to test the connection.',
+		'test-loading': 'Testing...',
+		'notice-test-ok': 'Connection successful!',
+		'notice-test-fail': 'Connection failed. Please check your API key and base URL.',
 		'language': 'Card language',
 		'language-desc': 'Language used for newly generated flashcards.',
 		'study-limits-section': 'Daily study limits',
@@ -81,6 +100,11 @@ const translations: Record<string, TranslationMap> = {
 		'max-review-desc': 'Maximum number of due review cards across all study sessions today.',
 		'heatmap-title': 'Daily activity (last 12 months)',
 		'heatmap-less': 'Less',
+		'recallflow-summary-title': 'RecallFlow AI Overview',
+		'aiFlowTitle': 'RecallFlow AI',
+		'fsrsStateDescTitle': 'FSRS spaced repetition algorithm',
+		'heatmap-more': 'More',
+		'manage-section': 'Flashcard management',
 		// review modal
 		'noCardsToReviewNotice': '\u{1F389}All done! No more cards to review.',
 		'qa-input-placeholder': 'Type your answer here...',
@@ -98,8 +122,6 @@ const translations: Record<string, TranslationMap> = {
 		'summary-title': '\u{1F389} Review complete!',
 		'close-btn': 'Close',
 		'correct-answer-label': 'Correct answer:',
-		'heatmap-more': 'More',
-		'manage-section': 'Flashcard management',
 		'rerun-name': 'Rerun today\u2019s cards',
 		'rerun-desc': 'Cram review: re-quiz today cards without affecting their FSRS schedule.',
 		'rerun-btn': 'Rerun',
