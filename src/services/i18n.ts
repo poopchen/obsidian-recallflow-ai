@@ -49,7 +49,7 @@ export type TranslationKey =
 	| 'summary-incorrect'
 	| 'summary-accuracy'
 	| 'done-btn'
-	| 'review-complete'
+	| 'summary-title'
 	| 'close-btn'
 	| 'correct-answer-label'
 	| 'noReviewedCardsTodayNotice'
@@ -95,7 +95,7 @@ const translations: Record<string, TranslationMap> = {
 		'summary-incorrect': 'Incorrect',
 		'summary-accuracy': 'Accuracy',
 		'done-btn': 'Done',
-		'review-complete': '\u{1F389} Review complete!',
+		'summary-title': '\u{1F389} Review complete!',
 		'close-btn': 'Close',
 		'correct-answer-label': 'Correct answer:',
 		'heatmap-more': 'More',

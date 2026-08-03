@@ -8,6 +8,17 @@ import type RecallFlowPlugin from '../main';
 import { scheduleCard } from '../services/fsrsService';
 import { t, type TranslationKey } from '../services/i18n';
 
+
+
+/** Full answer state for cramming mode card persistence. */
+interface CardAnswerState {
+	selectedOptionIndex: number;
+	qaUserAnswer: string;
+	clozeUserAnswers: string[];
+	isSubmitted: boolean;
+	isCorrect: boolean;
+}
+
 interface ReviewModalOptions {
 	plugin: RecallFlowPlugin;
 	cards: Card[];
@@ -33,7 +44,7 @@ export class ReviewModal extends Modal {
 	private incorrectCount = 0;
 	private currentCardIsCorrect = false;
 	/** Cache answered state per card id during cramming mode. */
-	private userAnswersMap = new Map<string, { isAnswered: boolean; isCorrect: boolean }>();
+	private crammingStateMap = new Map<string, CardAnswerState>();
 
 	/** Labels for choice card options */
 	private readonly CHOICE_LABELS = ['A', 'B', 'C', 'D'];
@@ -84,7 +95,7 @@ export class ReviewModal extends Modal {
 
 	private renderEmptyState(container: HTMLElement): void {
 		container.createEl('h2', {
-			text:  t('noCardsToReviewNotice'),
+			text:  t('empty-state-all-done'),
 			cls: 'recallflow-done-message',
 		});
 		const closeBtn = container.createEl('button', {
@@ -490,11 +501,7 @@ export class ReviewModal extends Modal {
 		});
 		nextBtn.addEventListener('click', () => {
 			// Save this card's answer before advancing
-			const cur = this.cards[this.currentIndex]!;
-			this.userAnswersMap.set(cur.id, {
-				isAnswered: true,
-				isCorrect: this.currentCardIsCorrect,
-			});
+			this.saveCrammingState();
 			// Count after recording
 			this.currentCardIsCorrect ? this.correctCount++ : this.incorrectCount++;
 			if (isLast) {
@@ -508,27 +515,42 @@ export class ReviewModal extends Modal {
 	}
 
 	private goCrammingCard(delta: number): void {
-		// Save current answer state before navigating
-		const curCard = this.cards[this.currentIndex];
-		if (curCard && this.showingAnswer) {
-			this.userAnswersMap.set(curCard.id, {
-				isAnswered: true,
-				isCorrect: this.currentCardIsCorrect,
-			});
-		}
-		// Move
-		this.selectedOptionIndex = -1;
-		this.qaUserAnswer = '';
-		this.clozeUserAnswers = [];
+		this.saveCrammingState();
 		this.currentIndex += delta;
-		// Restore previous answer if exists
-		const prevCard = this.cards[this.currentIndex];
-		const prev = prevCard ? this.userAnswersMap.get(prevCard.id) : undefined;
-		this.showingAnswer = prev?.isAnswered ?? false;
-		if (prev?.isAnswered) {
-			this.currentCardIsCorrect = prev.isCorrect;
-		}
+		this.restoreCrammingState();
 		this.renderCurrentCard();
+	}
+
+	/** Save the current card's full answer state into the cache. */
+	private saveCrammingState(): void {
+		const card = this.cards[this.currentIndex];
+		if (!card) return;
+		this.crammingStateMap.set(card.id, {
+			selectedOptionIndex: this.selectedOptionIndex,
+			qaUserAnswer: this.qaUserAnswer,
+			clozeUserAnswers: [...this.clozeUserAnswers],
+			isSubmitted: this.showingAnswer,
+			isCorrect: this.currentCardIsCorrect,
+		});
+	}
+
+	/** Restore the current card's full answer state from the cache. */
+	private restoreCrammingState(): void {
+		const card = this.cards[this.currentIndex];
+		const cached = card ? this.crammingStateMap.get(card.id) : undefined;
+		if (cached) {
+			this.selectedOptionIndex = cached.selectedOptionIndex;
+			this.qaUserAnswer = cached.qaUserAnswer;
+			this.clozeUserAnswers = [...cached.clozeUserAnswers];
+			this.showingAnswer = cached.isSubmitted;
+			this.currentCardIsCorrect = cached.isCorrect;
+		} else {
+			this.selectedOptionIndex = -1;
+			this.qaUserAnswer = '';
+			this.clozeUserAnswers = [];
+			this.showingAnswer = false;
+			this.currentCardIsCorrect = false;
+		}
 	}
 
 
@@ -622,7 +644,7 @@ export class ReviewModal extends Modal {
 		const pct = total > 0 ? Math.round((this.correctCount / total) * 100) : 0;
 
 		container.createEl('h2', {
-			text: t('review-complete'),
+			text: t('summary-title'),
 			cls: 'recallflow-summary-title',
 		});
 
