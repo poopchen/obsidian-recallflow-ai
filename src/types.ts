@@ -82,7 +82,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	maxReviewCardsPerDay: 100,
 	dailyStats: {},
 	dailyStudyCounts: {},
-	language: 'English',
+	language: 'en',
 	reviewLogs: {},
 };
 

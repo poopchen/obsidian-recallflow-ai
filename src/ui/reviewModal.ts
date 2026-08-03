@@ -1,4 +1,4 @@
-/* =============================================
+﻿/* =============================================
    RecallFlow AI — Immersive Review Modal
    ============================================= */
 
@@ -84,11 +84,11 @@ export class ReviewModal extends Modal {
 
 	private renderEmptyState(container: HTMLElement): void {
 		container.createEl('h2', {
-			text: '\u{1F389} All done! No more cards to review.',
+			text:  t('noCardsToReviewNotice'),
 			cls: 'recallflow-done-message',
 		});
 		const closeBtn = container.createEl('button', {
-			text: 'Close',
+			text: t('close-btn'),
 			cls: 'mod-cta',
 		});
 		closeBtn.addEventListener('click', () => this.close());
@@ -118,7 +118,7 @@ export class ReviewModal extends Modal {
 	
 		if (this.isCrammingMode) {
 			headerEl.createSpan({
-				text: t(this.plugin.settings.language || 'English', 'crammingModeTag'),
+				text: t('crammingModeTag'),
 				cls: 'recallflow-cramming-tag',
 			});
 		}}
@@ -176,7 +176,7 @@ export class ReviewModal extends Modal {
 		const inputEl = container.createEl('textarea', {
 			cls: 'recallflow-qa-input',
 			attr: {
-				placeholder: 'Type your answer here...',
+				placeholder: t('qa-input-placeholder'),
 				rows: '3',
 			},
 		});
@@ -186,7 +186,7 @@ export class ReviewModal extends Modal {
 		});
 
 		const submitBtn = container.createEl('button', {
-			text: '  Submit Answer',
+			text: t('submit-answer-btn'),
 			cls: 'recallflow-submit-btn',
 		});
 		setIcon(submitBtn, 'check');
@@ -200,9 +200,9 @@ export class ReviewModal extends Modal {
 		const userDiv = container.createDiv({
 			cls: 'recallflow-qa-user-answer',
 		});
-		userDiv.createEl('strong', { text: 'Your answer:' });
+		userDiv.createEl('strong', { text: t('your-answer-label') });
 		userDiv.createSpan({
-			text: ` ${this.qaUserAnswer || '(no answer)'}`,
+			text: ` ${this.qaUserAnswer || t('no-answer-text')}`,
 		});
 
 		const correctDiv = container.createDiv({
@@ -216,9 +216,9 @@ export class ReviewModal extends Modal {
 		this.currentCardIsCorrect = isCorrect;
 		correctDiv.addClass(isCorrect ? 'qa-correct' : 'qa-wrong');
 		if (isCorrect) {
-			correctDiv.createEl('strong', { text: '\u2705 Correct!' });
+			correctDiv.createEl('strong', { text: t('correct') });
 		} else {
-			correctDiv.createEl('strong', { text: '\u274C Incorrect\uFF0C\u6B63\u786E\u7B54\u6848\uFF1A' });
+			correctDiv.createEl('strong', { text: t('incorrect') });
 			correctDiv.createEl('div', { text: typeof card.answer === 'string' ? card.answer : card.answer.join(' ; '), cls: 'recallflow-qa-answer-text' });
 		}
 		
@@ -266,7 +266,7 @@ export class ReviewModal extends Modal {
 		if (blankCount === 1) {
 			const inputEl = inputContainer.createEl('input', {
 				cls: 'recallflow-cloze-input',
-				attr: { type: 'text', placeholder: 'Fill in the blank...' },
+				attr: { type: 'text' },
 			});
 			inputEl.value = this.clozeUserAnswers[0] ?? '';
 			inputEl.addEventListener('input', () => {
@@ -305,7 +305,7 @@ export class ReviewModal extends Modal {
 			inputContainer.appendChild(frag);
 		}
 		const submitBtn = container.createEl('button', {
-			text: '  Submit Answer',
+			text: t('submit-answer-btn'),
 			cls: 'recallflow-submit-btn',
 		});
 		setIcon(submitBtn, 'check');
@@ -336,12 +336,12 @@ export class ReviewModal extends Modal {
 					cls: `recallflow-cloze-blank-result ${match ? 'blank-correct' : 'blank-wrong'}`,
 				});
 				if (match) {
-					span.setText(userAns || '(empty)');
+					span.setText(userAns || t('empty-cloze'));
 				} else {
-					span.setText(userAns || '(empty)');
+					span.setText(userAns || t('empty-cloze'));
 					span.addClass('blank-user-wrong');
 					resultContainer.createSpan({
-						text: ` 正确答案: ${correctAns}`,
+						text: ` ${t('correct-answer-label')} ${correctAns}`,
 						cls: 'recallflow-cloze-correct-hint',
 					});
 				}
@@ -429,20 +429,20 @@ export class ReviewModal extends Modal {
 				cls: `recallflow-choice-feedback ${isCorrect ? 'feedback-correct' : 'feedback-wrong'}`,
 			});
 			if (isCorrect) {
-				feedbackEl.setText('Correct!');
+				feedbackEl.setText(t('correct'));
 			} else {
 				feedbackEl.setText(
-					`\u274C Incorrect\uFF0C\u6B63\u786E\u7B54\u6848\uFF1A ${card.answer as string}`,
+					`\u274C Incorrect ${card.answer as string}`,
 				);
 			}
 		}
 	}
 
 	private renderRatingButtons(container: HTMLElement, card: Card): void {
-		const lang = this.plugin.settings.language || 'English';
+		
 
 		if (this.isCrammingMode) {
-			this.renderCrammingNav(container, lang);
+			this.renderCrammingNav(container);
 			return;
 		}
 
@@ -463,7 +463,7 @@ export class ReviewModal extends Modal {
 
 		for (const r of ratings) {
 			const btn = btnGroup.createEl('button', {
-				text: t(lang, r.labelKey),
+				text: t(r.labelKey),
 				cls: `recallflow-rating-btn ${r.cls}`,
 			});
 			btn.setAttr('data-rating', String(r.rating));
@@ -473,11 +473,11 @@ export class ReviewModal extends Modal {
 		}
 	}
 
-	private renderCrammingNav(container: HTMLElement, lang: string): void {
+	private renderCrammingNav(container: HTMLElement): void {
 		const navGroup = container.createDiv({ cls: 'recallflow-cramming-nav' });
 
 		const prevBtn = navGroup.createEl('button', {
-			text: t(lang, 'prevCard'),
+			text: t('prevCard'),
 			cls: 'recallflow-cramming-btn',
 		});
 		if (this.currentIndex === 0) prevBtn.disabled = true;
@@ -485,7 +485,7 @@ export class ReviewModal extends Modal {
 
 		const isLast = this.currentIndex >= this.cards.length - 1;
 		const nextBtn = navGroup.createEl('button', {
-			text: isLast ? t(lang, 'finishCramming') : t(lang, 'nextCard'),
+			text: isLast ? t('finishCramming') : t('nextCard'),
 			cls: `recallflow-cramming-btn ${isLast ? 'cramming-finish' : ''}`,
 		});
 		nextBtn.addEventListener('click', () => {
@@ -622,18 +622,18 @@ export class ReviewModal extends Modal {
 		const pct = total > 0 ? Math.round((this.correctCount / total) * 100) : 0;
 
 		container.createEl('h2', {
-			text: '\u{1F389} Review Complete!',
+			text: t('review-complete'),
 			cls: 'recallflow-summary-title',
 		});
 
 		const grid = container.createDiv({ cls: 'recallflow-summary-grid' });
-		this.addStatItem(grid, '\u23F1', timeStr, 'Duration');
-		this.addStatItem(grid, '\u2705', String(this.correctCount), 'Correct');
-		this.addStatItem(grid, '\u274C', String(this.incorrectCount), 'Incorrect');
-		this.addStatItem(grid, '\u{1F4CA}', `${pct}%`, 'Accuracy');
+		this.addStatItem(grid, '\u23F1', timeStr, t('summary-duration'));
+		this.addStatItem(grid, '\u2705', String(this.correctCount), t('summary-correct'));
+		this.addStatItem(grid, '\u274C', String(this.incorrectCount), t('summary-incorrect'));
+		this.addStatItem(grid, '\u{1F4CA}', `${pct}%`, t('summary-accuracy'));
 
 		const closeBtn = container.createEl('button', {
-			text: 'Done',
+			text: t('done-btn'),
 			cls: 'recallflow-summary-btn',
 		});
 		closeBtn.addEventListener('click', () => this.close());

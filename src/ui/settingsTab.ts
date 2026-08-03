@@ -1,11 +1,11 @@
-/* =============================================
+﻿/* =============================================
    RecallFlow AI — Settings Tab
    ============================================= */
 
 import { App, PluginSettingTab, Setting, Notice, setIcon, requestUrl } from 'obsidian';
 import type RecallFlowPlugin from '../main';
 import { DEFAULT_SETTINGS } from '../types';
-import { t, SUPPORTED_LANGUAGES } from '../services/i18n';
+import { t, tArray, setLocale, SUPPORTED_LOCALES } from '../services/i18n';
 
 export class RecallFlowSettingsTab extends PluginSettingTab {
 	plugin: RecallFlowPlugin;
@@ -19,23 +19,23 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		const lang = this.plugin.settings.language || 'English';
+		setLocale(this.plugin.settings.language);
 
 		new Setting(containerEl)
-			.setName(t(lang, 'settings-title'))
+			.setName(t('settings-title'))
 			.setHeading();
 		containerEl.createEl('p', {
-			text: t(lang, 'settings-desc'),
+			text: t('settings-desc'),
 			cls: 'recallflow-settings-desc',
 		});
 
 				// ---- LLM Section ----
 
-		new Setting(containerEl).setName(t(lang, 'llm-section')).setHeading();
+		new Setting(containerEl).setName(t('llm-section')).setHeading();
 
 		new Setting(containerEl)
-			.setName(t(lang, 'base-url'))
-			.setDesc(t(lang, 'base-url-desc'))
+			.setName(t('base-url'))
+			.setDesc(t('base-url-desc'))
 			.addText((text) =>
 				text
 					.setPlaceholder(DEFAULT_SETTINGS.llmConfig.baseUrl)
@@ -47,8 +47,8 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName(t(lang, 'api-key'))
-			.setDesc(t(lang, 'api-key-desc'))
+			.setName(t('api-key'))
+			.setDesc(t('api-key-desc'))
 			.addText((text) => {
 				text
 					.setPlaceholder('sk-...')
@@ -61,8 +61,8 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName(t(lang, 'model'))
-			.setDesc(t(lang, 'model-desc'))
+			.setName(t('model'))
+			.setDesc(t('model-desc'))
 			.addText((text) =>
 				text
 					.setPlaceholder(DEFAULT_SETTINGS.llmConfig.model)
@@ -75,30 +75,30 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 
 		// ---- Test Connection ----
 		new Setting(containerEl)
-			.setName('Test Connection')
-			.setDesc('Verify your API key, base URL, and model are configured correctly.')
+			.setName(t('test-connection'))
+			.setDesc(t('test-connection-desc'))
 			.addButton((btn) =>
-				btn.setButtonText('Test').setCta().onClick(async () => {
+				btn.setButtonText(t('test-btn')).setCta().onClick(async () => {
 					const cfg = this.plugin.settings.llmConfig;
-					if (!cfg.apiKey) { new Notice('Enter API Key first'); return; }
-					btn.setButtonText('...'); btn.setDisabled(true);
+					if (!cfg.apiKey) { new Notice(t('notice-enter-api-key')); return; }
+					btn.setButtonText(t('test-loading')); btn.setDisabled(true);
 					try {
 						const u = cfg.baseUrl || DEFAULT_SETTINGS.llmConfig.baseUrl;
 						const url = u.endsWith('/') ? u.slice(0,-1)+'/chat/completions' : u+'/chat/completions';
 						await requestUrl({url,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.apiKey},body:JSON.stringify({model:cfg.model,messages:[{role:'user',content:'hi'}],max_tokens:5})});
-						new Notice('OK');
-					} catch(e) { new Notice('Fail: '+(e instanceof Error?e.message:String(e))); }
-					finally { btn.setButtonText('Test'); btn.setDisabled(false); }
+						new Notice(t('notice-test-ok'));
+					} catch(e) { new Notice(t('notice-test-fail', {error: e instanceof Error?e.message:String(e)})); }
+					finally { btn.setButtonText(t('test-btn')); btn.setDisabled(false); }
 				}),
 			);
 
 		// ---- Language ----
 		new Setting(containerEl)
-			.setName(t(lang, 'language'))
-			.setDesc(t(lang, 'language-desc'))
+			.setName(t('language'))
+			.setDesc(t('language-desc'))
 			.addDropdown((dropdown) => {
-				for (const l of SUPPORTED_LANGUAGES) {
-					dropdown.addOption(l, l);
+				for (const l of SUPPORTED_LOCALES) {
+					dropdown.addOption(l.code, l.name);
 				}
 				dropdown
 					.setValue(this.plugin.settings.language)
@@ -112,12 +112,12 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 
 		// ---- Study Limits ----
 		new Setting(containerEl)
-			.setName(t(lang, 'study-limits-section'))
+			.setName(t('study-limits-section'))
 			.setHeading();
 
 		new Setting(containerEl)
-			.setName(t(lang, 'max-new'))
-			.setDesc(t(lang, 'max-new-desc'))
+			.setName(t('max-new'))
+			.setDesc(t('max-new-desc'))
 			.addSlider((slider) =>
 				slider
 					.setLimits(1, 100, 1)
@@ -130,8 +130,8 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName(t(lang, 'max-review'))
-			.setDesc(t(lang, 'max-review-desc'))
+			.setName(t('max-review'))
+			.setDesc(t('max-review-desc'))
 			.addSlider((slider) =>
 				slider
 					.setLimits(1, 500, 5)
@@ -144,31 +144,31 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			);
 
 		// ---- Heatmap ----
-		new Setting(containerEl).setName(t(lang, 'heatmap-title')).setHeading();
+		new Setting(containerEl).setName(t('heatmap-title')).setHeading();
 		this.renderHeatmap(containerEl);
 
 		// ---- Flashcard Management ----
 		new Setting(containerEl)
-			.setName(t(lang, 'manage-section'))
+			.setName(t('manage-section'))
 			.setHeading();
 
 		new Setting(containerEl)
-			.setName(t(lang, 'rerun-name'))
-			.setDesc(t(lang, 'rerun-desc'))
+			.setName(t('rerun-name'))
+			.setDesc(t('rerun-desc'))
 			.addButton((btn) =>
 				btn
-					.setButtonText(t(lang, 'rerun-btn'))
+					.setButtonText(t('rerun-btn'))
 					.onClick(async () => {
 						await this.plugin.rerunTodayCards();
 					}),
 			);
 
 		new Setting(containerEl)
-			.setName(t(lang, 'edit-name'))
-			.setDesc(t(lang, 'edit-desc'))
+			.setName(t('edit-name'))
+			.setDesc(t('edit-desc'))
 			.addButton((btn) =>
 				btn
-					.setButtonText(t(lang, 'edit-btn'))
+					.setButtonText(t('edit-btn'))
 					.onClick(async () => {
 						const { CardManageModal } = await import('./cardManageModal');
 						new CardManageModal(this.app, this.plugin).open();
@@ -180,25 +180,25 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 
 		// Card 1
 		const inf1 = containerEl.createDiv({ cls: 'setting-item' });
-		inf1.innerHTML = '<div class="setting-item-info" style="width:100%;max-width:100%"><div class="setting-item-name">RecallFlow AI 流程说明</div><div class="setting-item-description">'+t(lang,'aiFlowDesc')+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" style="display:block;width:100%;max-width:820px;margin-top:12px"><defs><marker id="ag" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2e7d32"/></marker><marker id="ab" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0288d1"/></marker><marker id="ap" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7b1fa2"/></marker><marker id="ao" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e65100"/></marker><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d32f2f"/></marker><filter id="rf" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#rf)"><rect x="15" y="15" width="790" height="450" rx="20" fill="var(--background-primary-alt)" stroke="var(--background-modifier-border)" stroke-width="2" stroke-dasharray="5,5"/><text x="35" y="42" font-size="16" font-weight="bold" fill="var(--text-normal)">RecallFlow AI Process Guide</text><g transform="translate(35,60)"><rect x="0" y="0" width="210" height="140" rx="15" fill="var(--background-secondary)" stroke="#3f51b5" stroke-width="2"/><text x="105" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a237e">1. Selection AI Card Creation</text><rect x="15" y="38" width="180" height="38" rx="8" fill="var(--background-primary)" stroke="#9fa8da" stroke-width="1.5"/><text x="105" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#283593">Select Obsidian Text</text><text x="105" y="69" text-anchor="middle" font-size="9" fill="#5c6bc0">Right-click for AI Generation</text><path d="M 105 76 L 105 88" fill="none" stroke="#3f51b5" stroke-width="1.5" marker-end="url(#ab)"/><rect x="15" y="90" width="180" height="38" rx="8" fill="var(--background-secondary)" stroke="#3f51b5" stroke-width="1"/><text x="105" y="107" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a237e">Vault Card Reservoir</text><text x="105" y="121" text-anchor="middle" font-size="9" fill="#3f51b5">Unlimited storage, saved instantly</text></g><g transform="translate(270,60)"><rect x="0" y="0" width="220" height="140" rx="15" fill="var(--background-secondary)" stroke="#ef6c00" stroke-width="2"/><text x="110" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#e65100">2. Daily Settings Limits</text><rect x="12" y="38" width="196" height="42" rx="8" fill="var(--background-primary)" stroke="#ffcc80" stroke-width="1.5"/><text x="22" y="55" font-size="11" font-weight="bold" fill="#e65100">maxNewCardsPerDay</text><text x="22" y="70" font-size="10" fill="#6D4C41">Max new cards/day (e.g. 20)</text><rect x="12" y="88" width="196" height="42" rx="8" fill="var(--background-primary)" stroke="#ffcc80" stroke-width="1.5"/><text x="22" y="105" font-size="11" font-weight="bold" fill="#e65100">maxReviewCardsPerDay</text><text x="22" y="120" font-size="10" fill="#6D4C41">Max review cards/day (e.g. 100)</text></g><path d="M 245 130 L 270 130" fill="none" stroke="#3f51b5" stroke-width="2" marker-end="url(#ab)"/><path d="M 490 130 L 515 130" fill="none" stroke="#ef6c00" stroke-width="2" marker-end="url(#ao)"/><g transform="translate(515,60)"><rect x="0" y="0" width="265" height="140" rx="15" fill="var(--background-secondary)" stroke="#00695c" stroke-width="2"/><text x="132" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#004d40">3. Daily Queue Scheduler</text><rect x="12" y="38" width="241" height="42" rx="8" fill="var(--background-primary)" stroke="#80cbd2" stroke-width="1.5"/><text x="20" y="55" font-size="11" font-weight="bold" fill="#00695c">1. Priority: Due Cards</text><text x="20" y="70" font-size="10" fill="#004d40">Filter due now count maxReviewCards</text><rect x="12" y="88" width="241" height="42" rx="8" fill="var(--background-primary)" stroke="#80cbd2" stroke-width="1.5"/><text x="20" y="105" font-size="11" font-weight="bold" fill="#00695c">2. Fill-in: New Cards</text><text x="20" y="120" font-size="10" fill="#004d40">Filter repetition=0 count maxNewCards</text></g><path d="M 647 200 L 647 220 L 410 220 L 410 230" fill="none" stroke="#00695c" stroke-width="2.5" marker-end="url(#ag)"/><g transform="translate(35,235)"><rect x="0" y="0" width="745" height="100" rx="15" fill="var(--background-secondary)" stroke="#7b1fa2" stroke-width="2"/><text x="372" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#4a148c">4. Regular Review (Test + FSRS Update)</text><rect x="20" y="36" width="705" height="50" rx="10" fill="var(--background-primary)" stroke="#ce93d8" stroke-width="1.5"/><text x="130" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#4a148c">Active Recall Test</text><text x="130" y="73" text-anchor="middle" font-size="10" fill="#6a1b9a">Input Answer / Select Option</text><path d="M 230 62 L 265 62" fill="none" stroke="#7b1fa2" stroke-width="2" marker-end="url(#ap)"/><text x="365" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#4a148c">FSRS 4-Level Rating</text><text x="365" y="73" text-anchor="middle" font-size="10" fill="#2e7d32">Again/Hard/Good/Easy</text><path d="M 465 62 L 500 62" fill="none" stroke="#7b1fa2" stroke-width="2" marker-end="url(#ap)"/><text x="605" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#00695c">Update FSRS & Next Due</text><text x="605" y="73" text-anchor="middle" font-size="10" fill="#546e7a">Save stability,difficulty</text></g><g transform="translate(35,350)"><rect x="0" y="0" width="745" height="95" rx="15" fill="var(--background-secondary)" stroke="#d32f2f" stroke-width="2"/><text x="372" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#b71c1c">Cramming Mode (Re-run Today Cards)</text><rect x="20" y="34" width="190" height="48" rx="8" fill="var(--background-primary)" stroke="#ef9a9a" stroke-width="1.5"/><text x="115" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">Fetch Reviewed Cards</text><text x="115" y="68" text-anchor="middle" font-size="9" fill="#546e7a">lastReviewed == today</text><path d="M 210 58 L 240 58" fill="none" stroke="#d32f2f" stroke-width="2" marker-end="url(#ar)"/><rect x="240" y="34" width="220" height="48" rx="8" fill="var(--background-primary)" stroke="#ef9a9a" stroke-width="1.5"/><text x="350" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">Navigation / Self-Test</text><text x="350" y="68" text-anchor="middle" font-size="9" fill="#2e7d32">[Prev] & [Next]</text><path d="M 460 58 L 490 58" fill="none" stroke="#d32f2f" stroke-width="2" marker-end="url(#ar)"/><rect x="490" y="34" width="235" height="48" rx="8" fill="var(--background-secondary)" stroke="#d32f2f" stroke-width="1.5"/><text x="607" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">FSRS Algorithm Protected</text><text x="607" y="68" text-anchor="middle" font-size="9" fill="#c62828">Never mutate stability,difficulty,due</text></g></g></svg></div></div>';
+		inf1.innerHTML = '<div class="setting-item-info" style="width:100%;max-width:100%"><div class="setting-item-name">RecallFlow AI 流程说明</div><div class="setting-item-description">'+t('aiFlowDesc')+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" style="display:block;width:100%;max-width:820px;margin-top:12px"><defs><marker id="ag" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2e7d32"/></marker><marker id="ab" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0288d1"/></marker><marker id="ap" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7b1fa2"/></marker><marker id="ao" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e65100"/></marker><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d32f2f"/></marker><filter id="rf" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#rf)"><rect x="15" y="15" width="790" height="450" rx="20" fill="var(--background-primary-alt)" stroke="var(--background-modifier-border)" stroke-width="2" stroke-dasharray="5,5"/><text x="35" y="42" font-size="16" font-weight="bold" fill="var(--text-normal)">RecallFlow AI Process Guide</text><g transform="translate(35,60)"><rect x="0" y="0" width="210" height="140" rx="15" fill="var(--background-secondary)" stroke="#3f51b5" stroke-width="2"/><text x="105" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a237e">1. Selection AI Card Creation</text><rect x="15" y="38" width="180" height="38" rx="8" fill="var(--background-primary)" stroke="#9fa8da" stroke-width="1.5"/><text x="105" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#283593">Select Obsidian Text</text><text x="105" y="69" text-anchor="middle" font-size="9" fill="#5c6bc0">Right-click for AI Generation</text><path d="M 105 76 L 105 88" fill="none" stroke="#3f51b5" stroke-width="1.5" marker-end="url(#ab)"/><rect x="15" y="90" width="180" height="38" rx="8" fill="var(--background-secondary)" stroke="#3f51b5" stroke-width="1"/><text x="105" y="107" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a237e">Vault Card Reservoir</text><text x="105" y="121" text-anchor="middle" font-size="9" fill="#3f51b5">Unlimited storage, saved instantly</text></g><g transform="translate(270,60)"><rect x="0" y="0" width="220" height="140" rx="15" fill="var(--background-secondary)" stroke="#ef6c00" stroke-width="2"/><text x="110" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#e65100">2. Daily Settings Limits</text><rect x="12" y="38" width="196" height="42" rx="8" fill="var(--background-primary)" stroke="#ffcc80" stroke-width="1.5"/><text x="22" y="55" font-size="11" font-weight="bold" fill="#e65100">maxNewCardsPerDay</text><text x="22" y="70" font-size="10" fill="#6D4C41">Max new cards/day (e.g. 20)</text><rect x="12" y="88" width="196" height="42" rx="8" fill="var(--background-primary)" stroke="#ffcc80" stroke-width="1.5"/><text x="22" y="105" font-size="11" font-weight="bold" fill="#e65100">maxReviewCardsPerDay</text><text x="22" y="120" font-size="10" fill="#6D4C41">Max review cards/day (e.g. 100)</text></g><path d="M 245 130 L 270 130" fill="none" stroke="#3f51b5" stroke-width="2" marker-end="url(#ab)"/><path d="M 490 130 L 515 130" fill="none" stroke="#ef6c00" stroke-width="2" marker-end="url(#ao)"/><g transform="translate(515,60)"><rect x="0" y="0" width="265" height="140" rx="15" fill="var(--background-secondary)" stroke="#00695c" stroke-width="2"/><text x="132" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#004d40">3. Daily Queue Scheduler</text><rect x="12" y="38" width="241" height="42" rx="8" fill="var(--background-primary)" stroke="#80cbd2" stroke-width="1.5"/><text x="20" y="55" font-size="11" font-weight="bold" fill="#00695c">1. Priority: Due Cards</text><text x="20" y="70" font-size="10" fill="#004d40">Filter due now count maxReviewCards</text><rect x="12" y="88" width="241" height="42" rx="8" fill="var(--background-primary)" stroke="#80cbd2" stroke-width="1.5"/><text x="20" y="105" font-size="11" font-weight="bold" fill="#00695c">2. Fill-in: New Cards</text><text x="20" y="120" font-size="10" fill="#004d40">Filter repetition=0 count maxNewCards</text></g><path d="M 647 200 L 647 220 L 410 220 L 410 230" fill="none" stroke="#00695c" stroke-width="2.5" marker-end="url(#ag)"/><g transform="translate(35,235)"><rect x="0" y="0" width="745" height="100" rx="15" fill="var(--background-secondary)" stroke="#7b1fa2" stroke-width="2"/><text x="372" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#4a148c">4. Regular Review (Test + FSRS Update)</text><rect x="20" y="36" width="705" height="50" rx="10" fill="var(--background-primary)" stroke="#ce93d8" stroke-width="1.5"/><text x="130" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#4a148c">Active Recall Test</text><text x="130" y="73" text-anchor="middle" font-size="10" fill="#6a1b9a">Input Answer / Select Option</text><path d="M 230 62 L 265 62" fill="none" stroke="#7b1fa2" stroke-width="2" marker-end="url(#ap)"/><text x="365" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#4a148c">FSRS 4-Level Rating</text><text x="365" y="73" text-anchor="middle" font-size="10" fill="#2e7d32">Again/Hard/Good/Easy</text><path d="M 465 62 L 500 62" fill="none" stroke="#7b1fa2" stroke-width="2" marker-end="url(#ap)"/><text x="605" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#00695c">Update FSRS & Next Due</text><text x="605" y="73" text-anchor="middle" font-size="10" fill="#546e7a">Save stability,difficulty</text></g><g transform="translate(35,350)"><rect x="0" y="0" width="745" height="95" rx="15" fill="var(--background-secondary)" stroke="#d32f2f" stroke-width="2"/><text x="372" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#b71c1c">Cramming Mode (Re-run Today Cards)</text><rect x="20" y="34" width="190" height="48" rx="8" fill="var(--background-primary)" stroke="#ef9a9a" stroke-width="1.5"/><text x="115" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">Fetch Reviewed Cards</text><text x="115" y="68" text-anchor="middle" font-size="9" fill="#546e7a">lastReviewed == today</text><path d="M 210 58 L 240 58" fill="none" stroke="#d32f2f" stroke-width="2" marker-end="url(#ar)"/><rect x="240" y="34" width="220" height="48" rx="8" fill="var(--background-primary)" stroke="#ef9a9a" stroke-width="1.5"/><text x="350" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">Navigation / Self-Test</text><text x="350" y="68" text-anchor="middle" font-size="9" fill="#2e7d32">[Prev] & [Next]</text><path d="M 460 58 L 490 58" fill="none" stroke="#d32f2f" stroke-width="2" marker-end="url(#ar)"/><rect x="490" y="34" width="235" height="48" rx="8" fill="var(--background-secondary)" stroke="#d32f2f" stroke-width="1.5"/><text x="607" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">FSRS Algorithm Protected</text><text x="607" y="68" text-anchor="middle" font-size="9" fill="#c62828">Never mutate stability,difficulty,due</text></g></g></svg></div></div>';
 
 		// Card 2
 		const inf2 = containerEl.createDiv({ cls: 'setting-item' });
-		inf2.innerHTML = '<div class="setting-item-info" style="width:100%;max-width:100%"><div class="setting-item-name">FSRS 卡片状态流程说明</div><div class="setting-item-description">'+t(lang,'fsrsStateDesc')+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" style="display:block;width:100%;max-width:760px;margin-top:12px"><defs><marker id="sg" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34c759"/></marker><marker id="sr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ff3b30"/></marker><filter id="sf" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#sf)"><rect x="20" y="40" width="130" height="60" rx="15" fill="var(--background-secondary)" stroke="#1e88e5" stroke-width="2.5"/><text x="85" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">New</text><text x="85" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">created</text><path d="M 150 70 C 175 68,195 72,220 70" fill="none" stroke="#34c759" stroke-width="2.5" marker-end="url(#sg)"/><text x="185" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#34c759">3/4</text><rect x="220" y="40" width="150" height="60" rx="15" fill="var(--background-secondary)" stroke="#fbc02d" stroke-width="2.5"/><text x="295" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Learning</text><text x="295" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">short interval</text><path d="M 370 70 C 410 68,440 72,480 70" fill="none" stroke="#34c759" stroke-width="2.5" marker-end="url(#sg)"/><text x="425" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#34c759">3/4 Good/Easy</text><rect x="480" y="40" width="160" height="60" rx="15" fill="var(--background-secondary)" stroke="#43a047" stroke-width="2.5"/><text x="560" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Review</text><text x="560" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">long interval</text><rect x="350" y="170" width="150" height="60" rx="15" fill="var(--background-secondary)" stroke="#e53935" stroke-width="2.5"/><text x="425" y="198" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Relearning</text><text x="425" y="216" text-anchor="middle" font-size="11" fill="var(--text-muted)">re-study</text><path d="M 295 100 C 295 140,320 180,350 190" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#sr)"/><text x="290" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff3b30">1 Again</text><path d="M 560 100 C 550 140,520 180,500 190" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#sr)"/><text x="560" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff3b30">1 Again</text><path d="M 500 200 C 600 210,620 150,610 100" fill="none" stroke="#34c759" stroke-width="2" marker-end="url(#sg)"/><text x="635" y="170" text-anchor="start" font-size="11" font-weight="bold" fill="#34c759">3/4 re-master</text></g></svg></div></div>';
+		inf2.innerHTML = '<div class="setting-item-info" style="width:100%;max-width:100%"><div class="setting-item-name">FSRS 卡片状态流程说明</div><div class="setting-item-description">'+t('fsrsStateDesc')+'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" style="display:block;width:100%;max-width:760px;margin-top:12px"><defs><marker id="sg" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34c759"/></marker><marker id="sr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ff3b30"/></marker><filter id="sf" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter></defs><g filter="url(#sf)"><rect x="20" y="40" width="130" height="60" rx="15" fill="var(--background-secondary)" stroke="#1e88e5" stroke-width="2.5"/><text x="85" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">New</text><text x="85" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">created</text><path d="M 150 70 C 175 68,195 72,220 70" fill="none" stroke="#34c759" stroke-width="2.5" marker-end="url(#sg)"/><text x="185" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#34c759">3/4</text><rect x="220" y="40" width="150" height="60" rx="15" fill="var(--background-secondary)" stroke="#fbc02d" stroke-width="2.5"/><text x="295" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Learning</text><text x="295" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">short interval</text><path d="M 370 70 C 410 68,440 72,480 70" fill="none" stroke="#34c759" stroke-width="2.5" marker-end="url(#sg)"/><text x="425" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#34c759">3/4 Good/Easy</text><rect x="480" y="40" width="160" height="60" rx="15" fill="var(--background-secondary)" stroke="#43a047" stroke-width="2.5"/><text x="560" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Review</text><text x="560" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">long interval</text><rect x="350" y="170" width="150" height="60" rx="15" fill="var(--background-secondary)" stroke="#e53935" stroke-width="2.5"/><text x="425" y="198" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Relearning</text><text x="425" y="216" text-anchor="middle" font-size="11" fill="var(--text-muted)">re-study</text><path d="M 295 100 C 295 140,320 180,350 190" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#sr)"/><text x="290" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff3b30">1 Again</text><path d="M 560 100 C 550 140,520 180,500 190" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#sr)"/><text x="560" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff3b30">1 Again</text><path d="M 500 200 C 600 210,620 150,610 100" fill="none" stroke="#34c759" stroke-width="2" marker-end="url(#sg)"/><text x="635" y="170" text-anchor="start" font-size="11" font-weight="bold" fill="#34c759">3/4 re-master</text></g></svg></div></div>';
 
 		
 
 		// ---- Support ----
 		new Setting(containerEl)
-			.setName(t(lang, 'support-section'))
+			.setName(t('support-section'))
 			.setHeading();
 
 		new Setting(containerEl)
-			.setName(t(lang, 'support-desc'))
+			.setName(t('support-desc'))
 			.addButton((btn) =>
 				btn
 					.setIcon('heart')
-					.setButtonText(t(lang, 'support-btn'))
+					.setButtonText(t('support-btn'))
 					.onClick(() => {
 						window.open('https://ko-fi.com/chongpochen', '_blank');
 					}),
@@ -214,7 +214,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 	 * Uses CSS grid: 7 rows (Sun–Sat), auto‑flow columns (weeks).
 	 */
 	private renderHeatmap(container: HTMLElement): void {
-		const lang = this.plugin.settings.language || 'English';
+		setLocale(this.plugin.settings.language);
 		const stats = this.plugin.settings.reviewLogs ?? {};
 		const now = new Date();
 
@@ -310,7 +310,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 		}
 
 		// ── Legend ──
-		this.renderLegend(wrapper, maxVal, lang);
+		this.renderLegend(wrapper, maxVal);
 	}
 
 	private formatDate(d: Date): string {
@@ -333,12 +333,12 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 		return `${base} level-4`;
 	}
 
-	private renderLegend(container: HTMLElement, maxVal: number, lang: string): void {
+	private renderLegend(container: HTMLElement, maxVal: number): void {
 		const legendRow = container.createDiv({
 			cls: 'recallflow-heatmap-legend',
 		});
 		legendRow.createSpan({
-			text: t(lang, 'heatmap-less'),
+			text: t('heatmap-less'),
 			cls: 'recallflow-legend-text',
 		});
 
@@ -356,7 +356,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 		}
 
 		legendRow.createSpan({
-			text: t(lang, 'heatmap-more'),
+			text: t('heatmap-more'),
 			cls: 'recallflow-legend-text',
 		});
 	}

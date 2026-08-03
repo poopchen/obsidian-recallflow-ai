@@ -35,6 +35,23 @@ export type TranslationKey =
 	| 'support-desc'
 	| 'support-btn'
 	| 'crammingModeTag'
+	// review modal
+	| 'noCardsToReviewNotice'
+	| 'submit-answer-btn'
+	| 'qa-input-placeholder'
+	| 'correct'
+	| 'incorrect'
+	| 'your-answer-label'
+	| 'no-answer-text'
+	| 'empty-cloze'
+	| 'summary-duration'
+	| 'summary-correct'
+	| 'summary-incorrect'
+	| 'summary-accuracy'
+	| 'done-btn'
+	| 'review-complete'
+	| 'close-btn'
+	| 'correct-answer-label'
 	| 'noReviewedCardsTodayNotice'
 	| 'prevCard'
 	| 'nextCard'
@@ -64,6 +81,23 @@ const translations: Record<string, TranslationMap> = {
 		'max-review-desc': 'Maximum number of due review cards across all study sessions today.',
 		'heatmap-title': 'Daily activity (last 12 months)',
 		'heatmap-less': 'Less',
+		// review modal
+		'noCardsToReviewNotice': '\u{1F389}All done! No more cards to review.',
+		'qa-input-placeholder': 'Type your answer here...',
+		'submit-answer-btn': 'Submit',
+		'correct': '\u2705 Correct!',
+		'incorrect': '\u274C Incorrect',
+		'your-answer-label': 'Your answer:',
+		'no-answer-text': 'No answer provided.',
+		'empty-cloze': 'empty',
+		'summary-duration': 'Duration',
+		'summary-correct': 'Correct',
+		'summary-incorrect': 'Incorrect',
+		'summary-accuracy': 'Accuracy',
+		'done-btn': 'Done',
+		'review-complete': '\u{1F389} Review complete!',
+		'close-btn': 'Close',
+		'correct-answer-label': 'Correct answer:',
 		'heatmap-more': 'More',
 		'manage-section': 'Flashcard management',
 		'rerun-name': 'Rerun today\u2019s cards',
@@ -275,12 +309,84 @@ const translations: Record<string, TranslationMap> = {
 	},
 };
 
-export function t(lang: string, key: string): string {
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
-	const map = translations[lang] as Record<string, string> | undefined;
-	// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
+// Language aliases for short codes
+const LANG_ALIAS: Record<string, string> = { en: 'English', zh: '中文', ja: '日本語', ko: '한국어' };
+function resolveLang(l: string): string { return LANG_ALIAS[l] ?? l; }
+
+let currentLocale = 'English';
+
+export function setLocale(locale: string): void { currentLocale = resolveLang(locale); }
+export function getLocale(): string { return currentLocale; }
+
+export function t(lang: string, key?: string | Record<string, string | number>): string {
+	if (typeof key === 'undefined' || typeof key === 'object') {
+		const k = lang;
+		const vars = key as Record<string, string | number> | undefined;
+		const map = translations[currentLocale] as Record<string, string> | undefined;
+		const en = translations.English as Record<string, string> | undefined;
+		let text = map?.[k] ?? en?.[k] ?? k;
+		if (vars) for (const [v, val] of Object.entries(vars)) text = text.replace(`{${v}}`, String(val));
+		return text;
+	}
+	const map = translations[resolveLang(lang)] as Record<string, string> | undefined;
 	const en = translations.English as Record<string, string> | undefined;
 	return map?.[key] ?? en?.[key] ?? key;
 }
 
 export const SUPPORTED_LANGUAGES = Object.keys(translations);
+
+// ---------------------------------------------------------------------------
+// Localised arrays (heatmap months / weekdays)
+// ---------------------------------------------------------------------------
+export type ArrayGroupKey = 'months' | 'weekdays';
+
+const arrays: Record<string, Record<ArrayGroupKey, string[]>> = {
+	English: {
+		months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+		weekdays: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+	},
+	'中文': {
+		months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+		weekdays: ['日','一','二','三','四','五','六'],
+	},
+	'日本語': {
+		months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+		weekdays: ['日','月','火','水','木','金','土'],
+	},
+	'한국어': {
+		months: ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'],
+		weekdays: ['일','월','화','수','목','금','토'],
+	},
+};
+
+/** Retrieve a localised string array (month / weekday abbreviations). */
+export function tArray(key: ArrayGroupKey): string[] {
+	const enArr = arrays.English;
+	const arr = arrays[currentLocale] ?? enArr;
+	return arr?.[key] ?? enArr?.[key] ?? [];
+}
+
+/** Map a locale code to a human-readable language name (for LLM prompts). */
+export function localeToDisplayName(code: string): string {
+	const map: Record<string, string> = { en: 'English', zh: 'Chinese', ja: 'Japanese', ko: 'Korean' };
+	return map[code] ?? code;
+}
+
+/** Legacy compat: migrate old language name to locale code. */
+export function normalizeLocale(raw: string): string {
+	if (!raw) return 'en';
+	const l = raw.toLowerCase();
+	if (l === 'en' || l === 'english') return 'en';
+	if (l === 'zh' || l === 'chinese' || l === '中文') return 'zh';
+	if (l === 'ja' || l === 'japanese' || l === '日本語') return 'ja';
+	if (l === 'ko' || l === 'korean' || l === '한국어') return 'ko';
+	return 'en';
+}
+
+/** Supported locales for the settings dropdown (short codes). */
+export const SUPPORTED_LOCALES: Array<{ code: string; name: string }> = [
+	{ code: 'en', name: 'English' },
+	{ code: 'zh', name: '中文' },
+	{ code: 'ja', name: '日本語' },
+	{ code: 'ko', name: '한국어' },
+];

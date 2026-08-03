@@ -1,8 +1,9 @@
-/* =============================================
+﻿/* =============================================
    RecallFlow AI Card Preview Modal
    ============================================= */
 
-import { Modal, App, setIcon } from "obsidian";
+import { Modal, App, setIcon } from 'obsidian';
+import { t } from '../services/i18n';
 import type { CardType, LLMFlashcardResponse } from "../types";
 
 interface PreviewData {

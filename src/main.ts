@@ -13,7 +13,7 @@ import { RecallFlowSettingsTab } from './ui/settingsTab';
 import { ReviewModal } from './ui/reviewModal';
 import { generateFlashcards, llmCardsToStoreCards } from './services/llmService';
 import { getStudyQueue } from './services/fsrsService';
-import { t } from './services/i18n';
+import { t, setLocale, getLocale, normalizeLocale } from './services/i18n';
 
 let cardIdCounter = 0;
 function generateCardId(): string {
@@ -27,6 +27,7 @@ export default class RecallFlowPlugin extends Plugin {
 
 	async onload() {
 		await this.loadPluginData();
+		setLocale(this.settings.language);
 
 		// 閳光偓閳光偓 Ribbon icon 閳光偓閳光偓
 		this.addRibbonIcon('crossed-star', 'RecallFlow AI 閳?Start Review', (_evt: MouseEvent) => {
@@ -35,23 +36,23 @@ export default class RecallFlowPlugin extends Plugin {
 
 		// 閳光偓閳光偓 Status bar 閳光偓閳光偓
 		const statusBarEl = this.addStatusBarItem();
-		statusBarEl.setText('RecallFlow AI ready');
+		statusBarEl.setText(t('status-bar-ready'));
 		statusBarEl.addClass('recallflow-status-bar');
 
 		// 閳光偓閳光偓 Commands 閳光偓閳光偓
 		this.addCommand({
 			id: 'recallflow-start-review',
-			name: 'Start review session',
+			name: t('command-start-review'),
 			callback: () => this.startReviewSession(),
 		});
 
 		this.addCommand({
 			id: 'recallflow-generate-from-selection',
-			name: 'Generate AI flashcards from selection',
+			name: t('command-generate-selection'),
 			editorCallback: (editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
 				const selection = editor.getSelection();
 				if (!selection) {
-					new Notice('No text selected. Select text in the editor first.');
+					new Notice(t('notice-no-text-selected'));
 					return;
 				}
 				const cursor = editor.getCursor();
@@ -65,7 +66,7 @@ export default class RecallFlowPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'recallflow-generate-from-note',
-			name: 'Generate AI flashcards from entire note',
+			name: t('command-generate-note'),
 			checkCallback: (checking: boolean) => {
 				const view = this.app.workspace.getActiveViewOfType(MarkdownView);
 				if (view) {
@@ -124,7 +125,7 @@ export default class RecallFlowPlugin extends Plugin {
 		}, now);
 
 		if (dueCards.length === 0) {
-			new Notice('No cards due for review! Create some flashcards first.');
+			new Notice(t('notice-no-cards-due'));
 			return;
 		}
 
@@ -136,13 +137,13 @@ export default class RecallFlowPlugin extends Plugin {
 
 	async generateWithPreview(text: string, file: TFile | null, mode: 'single' | 'multi'): Promise<void> {
     	const config = this.settings.llmConfig;
-    	if (!config.apiKey) { new Notice('Please configure your LLM API Key first.'); return; }
+    	if (!config.apiKey) { new Notice(t('notice-api-key-required-short')); return; }
 		const today = this.getDateKey(new Date());
 		const counts = this.settings.dailyStudyCounts[today] || { newCards: 0, reviewCards: 0 };
 		const remaining = this.settings.maxNewCardsPerDay - counts.newCards;
-		if (remaining <= 0) { new Notice('Daily new card limit reached. Adjust in settings.'); return; }
+		if (remaining <= 0) { new Notice(t('notice-daily-limit-reached')); return; }
 
-    	new Notice('Generating...');
+    	new Notice(t('notice-generating'));
     	try {
     	    const response = await generateFlashcards(text, config, this.settings.language, mode);
     	    const { CardPreviewModal } = await import('./ui/cardPreviewModal');
@@ -159,12 +160,12 @@ export default class RecallFlowPlugin extends Plugin {
 				this.settings.dailyStudyCounts[today2] = c2;
 				void this.saveSettings();
 				const rem = this.settings.maxNewCardsPerDay - c2.newCards;
-				new Notice('Saved ' + newCards.length + ' card(s). Remaining today: ' + Math.max(0, rem));
+				new Notice(t('notice-saved-cards', {count: newCards.length, remaining: Math.max(0, rem)}));
     	    }, async () => {
     	        return await generateFlashcards(text, config, this.settings.language, mode);
     	    }).open();
     	} catch (err) {
-    	    new Notice('Failed: ' + (err instanceof Error ? err.message : String(err)));
+    	    new Notice(t('notice-failed', {error: err instanceof Error ? err.message : String(err)}));
     	}
 	}
 
@@ -195,12 +196,12 @@ export default class RecallFlowPlugin extends Plugin {
 	): Promise<void> {
 		const config = this.settings.llmConfig;
 		if (!config.apiKey) {
-			new Notice('Please configure your LLM API Key in RecallFlow AI settings first.');
+			new Notice(t('notice-api-key-required-long'));
 			return;
 		}
 
 		const notePath = file?.path.split('/').pop() ?? 'unknown';
-		new Notice('Generating flashcards with AI...');
+		new Notice(t('notice-generating-flashcards'));
 
 		try {
 			const response = await generateFlashcards(text, config, this.settings.language);
@@ -324,7 +325,7 @@ export default class RecallFlowPlugin extends Plugin {
 			dailyStats: data?.dailyStats ?? {},
 			dailyStudyCounts: data?.dailyStudyCounts ?? {},
 			reviewLogs: data?.reviewLogs ?? {},
-			language: data?.language ?? DEFAULT_SETTINGS.language,
+			language: data?.language ? normalizeLocale(data.language) : DEFAULT_SETTINGS.language,
 		};
 		this.cards = Array.isArray(data?.cards) ? data.cards : [];
 	}

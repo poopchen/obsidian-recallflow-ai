@@ -1,8 +1,9 @@
-/* =============================================
+﻿/* =============================================
    RecallFlow AI — Card Manager Modal
    ============================================= */
 
 import { Modal, App, setIcon, Notice } from 'obsidian';
+import { t } from '../services/i18n';
 import type { Card } from '../types';
 import type RecallFlowPlugin from '../main';
 
@@ -17,12 +18,12 @@ class DeleteCardConfirmModal extends Modal {
 
 	onOpen(): void {
 		const { contentEl } = this;
-		contentEl.createEl('h2', { text: 'Delete flashcard?' });
+		contentEl.createEl('h2', { text: t('delete-confirm-title') });
 		const actions = contentEl.createDiv({ cls: 'modal-button-container' });
-		const cancel = actions.createEl('button', { text: 'Cancel' });
+		const cancel = actions.createEl('button', { text: t('cancel-btn') });
 		cancel.addEventListener('click', () => this.close());
 		const remove = actions.createEl('button', {
-			text: 'Delete',
+			text: t('delete-btn'),
 			cls: 'mod-warning',
 		});
 		remove.addEventListener('click', () => {
@@ -30,7 +31,7 @@ class DeleteCardConfirmModal extends Modal {
 			void this.onConfirm()
 				.catch((error: unknown) => {
 					console.error('RecallFlow AI card deletion failed:', error);
-					new Notice('Could not delete the flashcard. Please try again.');
+					new Notice(t('notice-delete-fail'));
 				})
 				.finally(() => this.close());
 		});
@@ -76,7 +77,7 @@ export class CardManageModal extends Modal {
 
 		const searchInput = contentEl.createEl('input', {
 			cls: 'recallflow-manage-search',
-			attr: { type: 'text', placeholder: 'Search cards...' },
+			attr: { type: 'text', placeholder: t('search-placeholder') },
 		});
 		searchInput.value = this.searchQuery;
 		searchInput.addEventListener('input', () => {
@@ -113,7 +114,7 @@ export class CardManageModal extends Modal {
 			// Keep filteredCards in sync so the pagination bar shows the correct count.
 			this.filteredCards = [];
 			container.createEl('p', {
-				text: 'No cards found.',
+				text: t('no-cards-found'),
 				cls: 'recallflow-manage-empty',
 			});
 			return;
@@ -234,14 +235,14 @@ export class CardManageModal extends Modal {
 		});
 		typeEl.value = card.type;
 
-		form.createEl('label', { text: 'Question' });
+		form.createEl('label', { text: t('field-question') });
 		const qInput = form.createEl('textarea', {
 			cls: 'recallflow-manage-field',
 			attr: { rows: '3' },
 		});
 		qInput.value = card.question;
 
-		form.createEl('label', { text: 'Answer' });
+		form.createEl('label', { text: t('field-answer') });
 		const aInput = form.createEl('textarea', {
 			cls: 'recallflow-manage-field',
 			attr: { rows: '2' },
@@ -279,11 +280,11 @@ export class CardManageModal extends Modal {
 		this.addMetaRow(meta, 'Next review', new Date(card.due).toLocaleString());
 
 		const srcParts = [card.notePath.split('/').pop() || card.notePath];
-		this.addMetaRow(meta, 'Source', srcParts.join('\n'));
-		this.addMetaRow(meta, 'Created', new Date(card.createdAt).toLocaleString());
+		this.addMetaRow(meta, t('field-source'), srcParts.join('\n'));
+		this.addMetaRow(meta, t('field-created'), new Date(card.createdAt).toLocaleString());
 
 		const saveBtn = form.createEl('button', {
-			text: '  Save Changes',
+			text: t('save-changes-btn'),
 			cls: 'recallflow-manage-btn recallflow-manage-save-btn',
 		});
 		setIcon(saveBtn, 'check');
@@ -301,7 +302,7 @@ export class CardManageModal extends Modal {
 			void this.saveCard(card, question, answer, options)
 				.catch((error: unknown) => {
 					console.error('RecallFlow AI card update failed:', error);
-					new Notice('Could not save the flashcard. Please try again.');
+					new Notice(t('notice-save-fail'));
 				})
 				.finally(() => {
 					saveBtn.disabled = false;
@@ -315,17 +316,17 @@ export class CardManageModal extends Modal {
 		answer: string,
 		options: string[],
 	): string | undefined {
-		if (!question) return 'Question cannot be empty.';
-		if (!answer) return 'Answer cannot be empty.';
+		if (!question) return t('validation-question-empty');
+		if (!answer) return t('validation-answer-empty');
 		if (card.type !== 'choice') return undefined;
 		if (options.length !== 4 || options.some((option) => !option)) {
-			return 'Choice cards need four non-empty options.';
+			return t('validation-options-incomplete');
 		}
 		if (new Set(options).size !== options.length) {
-			return 'Choice card options must be different.';
+			return t('validation-options-duplicate');
 		}
 		if (!options.includes(answer)) {
-			return 'The answer must exactly match one of the four options.';
+			return t('validation-answer-not-in-options');
 		}
 		return undefined;
 	}
@@ -342,7 +343,7 @@ export class CardManageModal extends Modal {
 		await this.plugin.updateCard(card);
 		this.editingIndex = -1;
 		this.render();
-		new Notice('Card updated');
+		new Notice(t('notice-card-updated'));
 	}
 
 	private renderPagination(container: HTMLElement): void {
