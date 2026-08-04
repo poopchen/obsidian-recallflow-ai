@@ -579,16 +579,23 @@ export function setLocale(locale: string): void { currentLocale = resolveLang(lo
 export function getLocale(): string { return currentLocale; }
 
 export function t(lang: string, key?: string | Record<string, string | number>): string {
+	// New API: t('key') or t('key', {vars})
 	if (typeof key === 'undefined' || typeof key === 'object') {
 		const k = lang;
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
 		const vars = key as Record<string, string | number> | undefined;
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
 		const map = translations[currentLocale] as Record<string, string> | undefined;
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
 		const en = translations.English as Record<string, string> | undefined;
 		let text = map?.[k] ?? en?.[k] ?? k;
-		if (vars) for (const [v, val] of Object.entries(vars)) text = text.replace(`{${v}}`, String(val));
+		if (vars) for (const [v, val] of Object.entries(vars)) text = text.replace(`{}`, String(val));
 		return text;
 	}
+	// Old API: t(lang, 'key')
+	// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
 	const map = translations[resolveLang(lang)] as Record<string, string> | undefined;
+	// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
 	const en = translations.English as Record<string, string> | undefined;
 	return map?.[key] ?? en?.[key] ?? key;
 }

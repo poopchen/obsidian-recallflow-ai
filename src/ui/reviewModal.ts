@@ -230,7 +230,7 @@ export class ReviewModal extends Modal {
 			correctDiv.createEl('strong', { text: t('correct') });
 		} else {
 			correctDiv.createEl('strong', { text: t('incorrect') });
-			correctDiv.createEl('div', { text: typeof card.answer === 'string' ? card.answer : card.answer.join(' ; '), cls: 'recallflow-qa-answer-text' });
+			correctDiv.createDiv({ text: typeof card.answer === 'string' ? card.answer : card.answer.join(' ; '), cls: 'recallflow-qa-answer-text' });
 		}
 		
 	}
@@ -291,11 +291,11 @@ export class ReviewModal extends Modal {
 			});
 		} else {
 			const parts = card.question.split(/\{?_{3,}\}?/);
-			const frag = document.createDocumentFragment();
+			const frag = createFragment();
 			for (let i = 0; i < parts.length; i++) {
 				frag.appendChild(document.createTextNode(parts[i] ?? ''));
 				if (i < blankCount) {
-					const inp = document.createElement('input');
+					const inp = createEl('input');
 					inp.className = 'recallflow-cloze-input recallflow-cloze-inline';
 					inp.type = 'text';
 					inp.placeholder = `#${i + 1}`;
@@ -343,7 +343,7 @@ export class ReviewModal extends Modal {
 				const userAns = this.clozeUserAnswers[i] ?? '';
 				const correctAns = correctParts[i] ?? '';
 				const match = userAns.trim().toLowerCase() === correctAns.trim().toLowerCase();
-				const span = resultContainer.createEl('span', {
+				const span = resultContainer.createSpan({
 					cls: `recallflow-cloze-blank-result ${match ? 'blank-correct' : 'blank-wrong'}`,
 				});
 				if (match) {
