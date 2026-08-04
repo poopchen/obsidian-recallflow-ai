@@ -1,127 +1,166 @@
 # RecallFlow AI
 
-Generate flashcards from your Obsidian notes with an OpenAI-compatible LLM, then review them with local spaced repetition.
+Generate AI-powered flashcards from your Obsidian notes, then review them using the FSRS (Free Spaced Repetition Scheduler) algorithm — all locally within your vault.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/chongpochen)
+
+---
 
 ## ✨ Features
 
-- Generate Q&A, cloze, and multiple-choice flashcards from selected text or an entire note.
-- Review due cards in a focused modal with Again, Hard, Good, and Easy ratings.
-- Respect daily limits for new cards and due review cards across all study sessions.
-- Manage saved cards: search, edit validated card content, or delete cards with confirmation.
-- Show a local activity heatmap for successful reviews.
-- Choose the language used for generated cards.
+### 🧠 AI Flashcard Generation
+- **From selection** — highlight text and generate a single focused card via right-click or command palette
+- **From entire note** — process the full Markdown document into 3–6 mixed-type flashcards
+- **Preview & refine** — inspect, edit, and regenerate AI-generated cards before saving
+- **Three card types**: Q&A, Cloze (fill-in-the-blank), Multiple Choice
 
-## 📖 Overview
+### 📆 FSRS Spaced Repetition
+- Cards follow FSRS across 4 lifecycle states: New → Learning (~10min–1d) → Review (e.g., 3d ➔ 10d ➔ 1mo) → Relearning (≤1d)
+- Interactive review: typed answers for Q&A, fill-the-blank for cloze, tap-to-select for choice
+- Four ratings: Again (1), Hard (2), Good (3), Easy (4) to fine-tune memory curve
+- Configure maximum new and review cards per day
 
-RecallFlow AI turns note content into reviewable flashcards without requiring a separate flashcard application. Cards and study statistics stay in the vault's local plugin data. The plugin sends note text only to the LLM endpoint that you configure when you choose to generate cards.
+### 🔥 Cramming Mode (Rerun)
+- Re-quiz today's reviewed cards without affecting FSRS scheduling
+- Full state persistence — navigate freely without losing answers
 
-It is intended for learners who keep source material in Obsidian and want a lightweight, local-first review workflow. An OpenAI-compatible API key is required only for card generation; reviewing existing cards works offline.
+### 📋 Card Manager
+- Search, edit, validate, and delete flashcards
+- View metadata: card type, FSRS state, last review, due date, source, creation time
+
+### 📊 Activity Heatmap
+- 12-month GitHub-style contribution grid of daily review counts
+
+### 🌐 Multi-Language UI
+- **English**, **中文**, **日本語**, **한국어**
+- AI-generated card language configurable independently
+
+### 🔒 Privacy-First
+- No telemetry, no background network requests
+- All data stored locally in vault plugin data
+- Review works entirely offline
+
+---
+
+## 📖 How It Works
+
+1. **Configure** your LLM endpoint (base URL, API key, model) in Settings → RecallFlow AI
+2. **Generate** cards from selection or entire note via commands, ribbon, or right-click
+3. **Preview** in the generation modal — edit, regenerate, then confirm to save
+4. **Review** due cards in the immersive modal — answer, rate, repeat
+5. **Rerun** to cram today's cards without resetting the FSRS algorithm
+6. **Manage** your card library with search, edit, and validation tools
+
+---
 
 ## 🚀 Installation
 
-### Obsidian Community Plugins
+| Method | Steps |
+|---|---|
+| **Community Plugins** | Settings → Community plugins → Browse → "RecallFlow AI" → Install & Enable |
+| **BRAT** | Add repo URL in BRAT → Enable plugin |
+| **Manual** | Download `main.js`, `manifest.json`, `styles.css` → copy to `<vault>/.obsidian/plugins/recallflow-ai/` → Reload & Enable |
 
-After RecallFlow AI has been accepted into the Community directory, open **Settings → Community plugins → Browse**, search for **RecallFlow AI**, then select **Install** and **Enable**.
+---
 
-### BRAT
+## ⚙️ Settings
 
-BRAT installation requires the public GitHub repository URL. In BRAT, select **Add Beta plugin**, paste the repository URL, then enable **RecallFlow AI** in **Settings → Community plugins**.
+| Setting | Description |
+|---|---|
+| **Base URL** | OpenAI-compatible endpoint (default: `https://api.openai.com/v1`) |
+| **API Key** | Credential — stored locally in vault data |
+| **Model** | Model ID (e.g., `gpt-4o`, `claude-3-5-sonnet`, `deepseek-chat`) |
+| **Test Connection** | Verify your API key, base URL, and model configuration |
+| **UI & Card Language** | Interface language + default AI card language |
+| **Max New / Day** | Cap on new cards per day across all sessions |
+| **Max Review / Day** | Cap on due review cards per day across all sessions |
+| **Rerun Today's Cards** | Cramming mode — re-quiz without FSRS impact |
+| **Edit Cards** | Open Card Manager to browse/search/edit/delete |
+| **Activity Heatmap** | 12-month daily review visualisation |
 
-### Manual installation
-
-1. Download the release assets `main.js`, `manifest.json`, and `styles.css`.
-2. Create `<vault>/.obsidian/plugins/recallflow-ai/`.
-3. Copy the three files into that folder.
-4. Reload Obsidian, then enable **RecallFlow AI** under **Settings → Community plugins**.
-
-## ⚙️ Usage
-
-1. Open **Settings → RecallFlow AI** and enter the base URL, API key, and model for an OpenAI-compatible LLM service.
-2. Set the generated-card language and your daily study limits.
-3. In a Markdown note, select text and run **Generate AI flashcards from selection**, or run **Generate AI flashcards from entire note**.
-4. Run **Start review session** or select the ribbon icon to study due cards.
-5. Reveal or submit your answer, then rate the card. Ratings update the next scheduled review.
-
-For card maintenance, use **Settings → RecallFlow AI → Flashcard management → Open Manager**. Choice cards must have four distinct non-empty options, and the answer must match one option before they can be saved.
+---
 
 ## 🎯 Commands
 
 | Command | Description |
 |---|---|
-| Start review session | Opens a review session for due cards within today’s remaining limits. |
-| Generate AI flashcards from selection | Generates cards from the current editor selection. |
-| Generate AI flashcards from entire note | Generates cards from the active Markdown note. |
+| **Start review session** | Open review modal for cards due today |
+| **Generate AI flashcards from selection** | Create cards from highlighted text |
+| **Generate AI flashcards from entire note** | Create cards from active Markdown note |
 
-The editor context menu also offers **RecallFlow: Generate AI flashcard** when text is selected.
+Right-click context menu also offers generation when text is selected.
 
-## 🔧 Settings
+---
 
-| Setting | Description |
-|---|---|
-| Base URL | Base URL for an OpenAI-compatible chat-completions endpoint. |
-| API key | Credential for that endpoint. Obsidian stores it in local plugin data for the vault. |
-| Model | Model identifier sent to the configured endpoint. |
-| Card language | Language requested for newly generated cards. |
-| Maximum new cards per day | Maximum new cards introduced across all study sessions today. |
-| Maximum review cards per day | Maximum due review cards shown across all study sessions today. |
-| Rerun today’s cards | Resets cards reviewed today so that they become due again. |
-| Edit cards | Opens search, edit, and deletion tools for saved cards. |
+## 💬 Card Types
 
-## 🔒 Privacy
+| Type | Front | Answer |
+|---|---|---|
+| **Q&A** | Open-ended question | Free-text answer |
+| **Cloze** | Sentence with `{____}` blanks | Array of terms |
+| **Choice** | Question + 4 options (A–D) | One correct option |
 
-RecallFlow AI has no telemetry and makes no network requests until you explicitly generate cards. Generation sends the selected text or the active note’s content, plus the configured model name, to the LLM endpoint you configure. Review cards and statistics are stored locally by Obsidian in the vault’s plugin data.
+All three types are generated together. The AI decides the mix based on your note content.
 
-## 🏗️ Architecture
+---
 
-```text
-src/main.ts
-├── services/llmService.ts   Generate and validate LLM flashcards
-├── services/fsrsService.ts  Schedule cards and build limited study queues
-├── services/i18n.ts         Settings translations
-├── ui/reviewModal.ts        Review interaction and ratings
-├── ui/cardManageModal.ts    Search, edit validation, and deletion confirmation
-└── ui/settingsTab.ts        Settings, limits, and activity heatmap
-```
+## 🔧 Development
 
-Generation converts an LLM response into local `Card` records. Each rating updates the scheduling fields and daily counters. The plugin serializes settings, cards, and statistics together to prevent concurrent saves from overwriting one another.
-
-## 🛠️ Development
-
-Requirements: Node.js 18 or later and npm.
+**Requirements:** Node.js 18+, npm
 
 ```bash
 npm install
-npm run dev
+npm run dev       # Watch mode — writes main.js on change
+npm run build     # Production bundle
+npm run lint      # ESLint check
 ```
 
-`npm run dev` watches `src/main.ts` and writes `main.js`. For a release build:
+Copy `main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/recallflow-ai/` for local testing.
 
-```bash
-npm run build
-npm run lint
+### Project Structure
+
+```text
+src/
+├── main.ts                    Entry point, commands, ribbon, menus
+├── types.ts                   Type definitions, defaults
+├── services/
+│   ├── fsrsService.ts         FSRS-5 scheduler, due-card queue, limits
+│   ├── i18n.ts                Translations (en / zh / ja / ko)
+│   └── llmService.ts          LLM prompt, API call, parser
+└── ui/
+    ├── cardManageModal.ts     Browser, search, edit, delete
+    ├── cardPreviewModal.ts    AI preview with editing & regenerate
+    ├── reviewModal.ts         Interactive review, ratings, cramming
+    └── settingsTab.ts         Settings, test connection, heatmap
 ```
 
-Copy `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/recallflow-ai/` to test the plugin locally.
+### Tech Stack
 
-## 📦 Dependencies
+| Dependency | Role |
+|---|---|
+| [Obsidian API](https://docs.obsidian.md) | Plugin lifecycle, UI, vault I/O |
+| [TypeScript](https://www.typescriptlang.org/) | Type-safe development |
+| [esbuild](https://esbuild.github.io/) | Bundling to `main.js` |
+| [ESLint](https://eslint.org/) + `eslint-plugin-obsidianmd` | Code quality |
 
-- [Obsidian API](https://docs.obsidian.md) — plugin APIs, UI components, and HTTP requests.
-- [TypeScript](https://www.typescriptlang.org/) — strict type checking.
-- [esbuild](https://esbuild.github.io/) — bundles the plugin into `main.js`.
-- [ESLint](https://eslint.org/) and `eslint-plugin-obsidianmd` — code-quality and Obsidian-specific checks.
+---
 
-## 📝 Roadmap
+## 🔒 Privacy & Data
 
-No TODO or FIXME items are currently tracked in the source. Feature requests and bug reports are welcome through the project’s issue tracker once a public repository is configured.
+- **No telemetry** — zero background network requests
+- **Generation data**: note text + model name → your configured LLM endpoint only
+- **All data local** — cards, history, stats, settings stored in vault plugin data by Obsidian
 
-## 🤝 Contributing
-
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md), discuss significant changes in an issue first, and submit focused pull requests with a successful build.
+---
 
 ## 📄 License
 
-Licensed under the [0BSD License](LICENSE).
+[0BSD](LICENSE)
+
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Open an issue for large changes, submit PRs that pass `npm run build && npm run lint`.
 
 ## 📚 Releasing
 
-See [RELEASING.md](RELEASING.md) for the release and Community directory submission checklist.
+See [RELEASING.md](RELEASING.md) for the release checklist and Community directory submission process.
