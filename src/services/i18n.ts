@@ -1,4 +1,4 @@
-export type TranslationKey =
+﻿export type TranslationKey =
 	// settings tab
 	| 'settings-title'
 	| 'settings-desc'
@@ -190,7 +190,7 @@ const translations: Record<string, TranslationMap> = {
 		'nextCard': 'Next \u27A1\uFE0F',
 		'finishCramming': '\uD83C\uDF89 Finish Cramming',
 		'aiFlowDesc': 'RecallFlow AI helps you build a fast memory system: right-click to generate cards via AI; configure daily new/review limits in settings; the review modal auto-selects cards based on FSRS; click Rerun for cramming mode with free navigation, never polluting algorithm data.',
-		'fsrsStateDesc': 'Cards follow the FSRS spaced repetition algorithm with 4 lifecycle states: New (first test) to Learning; with memory consolidation to Review; if forgotten, cards enter Relearning for rapid reinforcement until re-mastered.',
+		'fsrsStateDesc': 'Cards follow the FSRS algorithm across 4 states: New cards move to Learning after first test (reviewed within ~10m-1d); with memory consolidation, they enter Review (intervals grow exponentially, e.g., 3d \u2794 10d \u2794 1mo); if forgotten, cards enter Relearning (due within 1d) for rapid reinforcement until re-mastered.',
 		// main
 		'command-start-review': 'Start review session',
 		'command-generate-selection': 'Generate 1 flashcard from selection',
@@ -304,7 +304,7 @@ const translations: Record<string, TranslationMap> = {
 		'nextCard': '下一题 \u27A1\uFE0F',
 		'finishCramming': '\uD83C\uDF89 完成重跑',
 		'aiFlowDesc': 'RecallFlow AI 帮助你构建极速闭环的记忆系统：右键划词即可瞬间生成闪卡并存入仓库；在设置页配置每日新卡与复习上限；每天唤醒 Modal 智能调度到期卡片；需要临考巩固时，点击【重跑】即可开启突击模式，自由翻页测验且绝不污染底层算法数据。',
-		'fsrsStateDesc': '闪卡采用 FSRS 科学间隔重复算法。卡片包含 4 个生命周期状态：新卡 (New) 首次测验后进入学习中 (Learning)；随着记忆巩固转入已掌握 (Review)；若不慎遗忘则进入重学 (Relearning) 快速巩固，直至重新掌握。',
+		'fsrsStateDesc': '闪卡采用 FSRS 科学间隔重复算法，包含 4 个生命周期状态：新卡 (New) 首次测验后进入学习中 (Learning，约 10 分钟~1 天内复习)；随着记忆巩固转入已掌握 (Review，到期间隔按指数拉长，如 3 天 ➔ 10 天 ➔ 1 个月)；若不慎遗忘则进入重学 (Relearning，当天/1 天内重来) 快速巩固，直至重新掌握。',
 		'command-start-review': '开始复习会话',
 		'command-generate-selection': '划词生成 1 张闪卡',
 		'command-generate-note': '从当前笔记自动生成闪卡',
@@ -415,7 +415,7 @@ const translations: Record<string, TranslationMap> = {
 		'nextCard': '次のカード \u27A1\uFE0F',
 		'finishCramming': '\uD83C\uDF89 詰め込み完了',
 		'aiFlowDesc': 'RecallFlow AI は高速な記憶システムを構築します：右クリックで AI によりカードを生成；設定で 1 日の新規・復習上限を設定；復習モーダルが FSRS に基づきカードを自動選択；「再実行」で詰め込みモードに切り替え、アルゴリズムデータを汚染せず自由にページ移動が可能です。',
-		'fsrsStateDesc': 'カードは FSRS 科学的間隔反復アルゴリズムに従い、4 つのライフサイクル状態を持ちます：新規 (New) は最初のテスト後に学習中 (Learning) へ；記憶が定着すると復習済み (Review) へ；忘れた場合は再学習 (Relearning) に入り、再習得まで迅速に強化されます。',
+		'fsrsStateDesc': 'カードは FSRS 科学的間隔反復アルゴリズムに従い、4 つの状態を持ちます：新規 (New) は初回テスト後に学習中 (Learning、約10分〜1日以内に再テスト) へ；記憶が定着すると復習済み (Review、間隔は指数関数的に延長、例：3日 ➔ 10日 ➔ 1ヶ月) へ；忘れた場合は再学習 (Relearning、当日/1日以内) に入り、再習得まで迅速に強化されます。',
 		'command-start-review': '復習セッションを開始',
 		'command-generate-selection': '選択テキストから集中カードを1枚生成',
 		'command-generate-note': '現在のノートからフラッシュカードを自動生成',
@@ -526,7 +526,7 @@ const translations: Record<string, TranslationMap> = {
 		'nextCard': '다음 카드 \u27A1\uFE0F',
 		'finishCramming': '\uD83C\uDF89 벼락치기 종료',
 		'aiFlowDesc': 'RecallFlow AI는 초고속 기억 시스템을 구축합니다: 우클릭으로 AI 카드를 즉시 생성; 설정에서 일일 신규/복습 한도 구성; 복습 모달이 FSRS 기반으로 카드를 자동 선택; [다시 실행]을 클릭하면 벼락치기 모드로 전환되어 자유롭게 페이지를 넘기며 테스트할 수 있으며 알고리즘 데이터를 오염시키지 않습니다.',
-		'fsrsStateDesc': '카드는 FSRS 과학적 간격 반복 알고리즘을 따르며 4가지 생애 주기 상태를 가집니다: 신규(New) 카드는 첫 테스트 후 학습 중(Learning)으로; 기억이 강화되면 복습 완료(Review)로; 잊어버리면 재학습(Relearning)에 들어가 재숙달될 때까지 빠르게 강화됩니다.',
+		'fsrsStateDesc': '카드는 FSRS 과학적 간격 반복 알고리즘을 따르며 4가지 상태를 가집니다: 신규(New)는 첫 테스트 후 학습 중(Learning, 약 10분~1일 이내 재테스트)으로; 기억이 강화되면 복습 완료(Review, 간격이 지수적으로 증가, 예: 3일 ➔ 10일 ➔ 1개월)로; 잊어버리면 재학습(Relearning, 당일/1일 이내)에 들어가 재숙달될 때까지 빠르게 강화됩니다.',
 		'command-start-review': '복습 세션 시작',
 		'command-generate-selection': '선택 텍스트에서 집중 카드 1장 생성',
 		'command-generate-note': '현재 노트에서 플래시카드 자동 생성',
