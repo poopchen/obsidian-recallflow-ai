@@ -68,7 +68,16 @@ export type TranslationKey =
 	| 'nextCard'
 	| 'finishCramming'
 	| 'aiFlowDesc'
-	| 'fsrsStateDesc';
+	| 'fsrsStateDesc'
+	// main
+	| 'command-start-review'
+	| 'command-generate-selection'
+	| 'command-generate-note'
+	| 'notice-api-key-required-short'
+	| 'notice-generating'
+	| 'notice-saved-cards'
+	| 'notice-failed'
+	;
 
 type TranslationMap = Partial<Record<TranslationKey, string>>;
 
@@ -144,6 +153,14 @@ const translations: Record<string, TranslationMap> = {
 		'finishCramming': '\uD83C\uDF89 Finish Cramming',
 		'aiFlowDesc': 'RecallFlow AI helps you build a fast memory system: right-click to generate cards via AI; configure daily new/review limits in settings; the review modal auto-selects cards based on FSRS; click Rerun for cramming mode with free navigation, never polluting algorithm data.',
 		'fsrsStateDesc': 'Cards follow the FSRS spaced repetition algorithm with 4 lifecycle states: New (first test) to Learning; with memory consolidation to Review; if forgotten, cards enter Relearning for rapid reinforcement until re-mastered.',
+		// main
+		'command-start-review': 'Start review session',
+		'command-generate-selection': 'Generate 1 flashcard from selection',
+		'command-generate-note': 'Generate flashcards from note',
+		'notice-api-key-required-short': 'Please set your API key in the plugin settings.',
+		'notice-generating': 'Generating flashcards...',
+		'notice-saved-cards': 'Saved card!',
+		'notice-failed': 'Failed to generate flashcards. Please check your API key, base URL, and model.',
 	},
 	'中文': {
 		'settings-title': 'RecallFlow AI 设置',

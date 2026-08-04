@@ -157,7 +157,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			.setDesc(t('rerun-desc'))
 			.addButton((btn) =>
 				btn
-					.setButtonText(t('rerun-btn'))
+					.setButtonText(t('rerun-btn')).setCta()
 					.onClick(async () => {
 						await this.plugin.rerunTodayCards();
 					}),
@@ -168,7 +168,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			.setDesc(t('edit-desc'))
 			.addButton((btn) =>
 				btn
-					.setButtonText(t('edit-btn'))
+					.setButtonText(t('edit-btn')).setCta()
 					.onClick(async () => {
 						const { CardManageModal } = await import('./cardManageModal');
 						new CardManageModal(this.app, this.plugin).open();
@@ -199,7 +199,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			.addButton((btn) =>
 				btn
 					.setIcon('heart')
-					.setButtonText(t('support-btn'))
+					.setButtonText(t('support-btn')).setCta()
 					.onClick(() => {
 						window.open('https://ko-fi.com/chongpochen', '_blank');
 					}),

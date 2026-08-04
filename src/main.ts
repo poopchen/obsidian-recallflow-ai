@@ -29,17 +29,17 @@ export default class RecallFlowPlugin extends Plugin {
 		await this.loadPluginData();
 		setLocale(this.settings.language);
 
-		// 閳光偓閳光偓 Ribbon icon 閳光偓閳光偓
-		this.addRibbonIcon('crossed-star', 'RecallFlow AI 閳?Start Review', (_evt: MouseEvent) => {
+		//   Ribbon icon  
+		this.addRibbonIcon('crossed-star', t('command-start-review'), (_evt: MouseEvent) => {
 			this.startReviewSession();
 		});
 
-		// 閳光偓閳光偓 Status bar 閳光偓閳光偓
+		//   Status bar  
 		const statusBarEl = this.addStatusBarItem();
 		statusBarEl.setText(t('status-bar-ready'));
 		statusBarEl.addClass('recallflow-status-bar');
 
-		// 閳光偓閳光偓 Commands 閳光偓閳光偓
+		//   Commands  
 		this.addCommand({
 			id: 'recallflow-start-review',
 			name: t('command-start-review'),
@@ -80,7 +80,7 @@ export default class RecallFlowPlugin extends Plugin {
 			},
 		});
 
-		// 閳光偓閳光偓 Context menu (right-click) 閳光偓閳光偓
+		//   Context menu (right-click)  
 		this.registerEvent(
 			this.app.workspace.on('editor-menu', (menu: Menu, editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
 				const selection = editor.getSelection();
@@ -96,7 +96,7 @@ export default class RecallFlowPlugin extends Plugin {
 			}),
 		);
 
-		// 閳光偓閳光偓 Settings tab 閳光偓閳光偓
+		//   Settings tab  
 		this.addSettingTab(new RecallFlowSettingsTab(this.app, this));
 	}
 
@@ -138,10 +138,6 @@ export default class RecallFlowPlugin extends Plugin {
 	async generateWithPreview(text: string, file: TFile | null, mode: 'single' | 'multi'): Promise<void> {
     	const config = this.settings.llmConfig;
     	if (!config.apiKey) { new Notice(t('notice-api-key-required-short')); return; }
-		const today = this.getDateKey(new Date());
-		const counts = this.settings.dailyStudyCounts[today] || { newCards: 0, reviewCards: 0 };
-		const remaining = this.settings.maxNewCardsPerDay - counts.newCards;
-		if (remaining <= 0) { new Notice(t('notice-daily-limit-reached')); return; }
 
     	new Notice(t('notice-generating'));
     	try {
@@ -172,23 +168,6 @@ export default class RecallFlowPlugin extends Plugin {
 
 	/* ================ LLM card generation ================ */
 
-	/**
-	 * Find the nearest Markdown heading above a given line in the content.
-	 * Returns the heading text (without #) or undefined.
-	 */
-	findNearestHeading(content: string, lineNumber: number): string | undefined {
-		const lines = content.split('\n');
-		// Search backwards from lineNumber to find the nearest heading
-		for (let i = Math.min(lineNumber, lines.length - 1); i >= 0; i--) {
-			const line = lines[i]?.trim() ?? '';
-			if (line.startsWith('#')) {
-				// Remove leading # and trim
-				return line.replace(/^#+\s*/, '');
-			}
-		}
-		return undefined;
-	}
-
 	async generateFromText(
 		text: string,
 		file: TFile | null,
@@ -201,7 +180,7 @@ export default class RecallFlowPlugin extends Plugin {
 		}
 
 		const notePath = file?.path.split('/').pop() ?? 'unknown';
-		new Notice(t('notice-generating-flashcards'));
+		new Notice(t('notice-generating'));
 
 		try {
 			const response = await generateFlashcards(text, config, this.settings.language);
@@ -215,10 +194,10 @@ export default class RecallFlowPlugin extends Plugin {
 			this.cards.push(...newCards);
 			await this.saveCardsToDisk();
 
-			new Notice(`Generated ${newCards.length} flashcard(s) from "${notePath}"`);
+			new Notice(t('notice-saved-cards'));
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : String(err);
-			new Notice(`Failed to generate flashcards: ${msg}`);
+			new Notice(t('notice-failed'));
 			console.error('RecallFlow AI generation error:', err);
 		}
 	}
