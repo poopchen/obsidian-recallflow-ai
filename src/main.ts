@@ -88,7 +88,7 @@ export default class RecallFlowPlugin extends Plugin {
 					const cursor = editor.getCursor();
 					const content = editor.getValue();
 					menu.addItem((item) => {
-    				item.setTitle('\u{1F9E0} RecallFlow: Generate 1 focused card')
+    				item.setTitle( t('command-generate-selection'))
         				.setIcon('wand')
         				.onClick(() => void this.generateWithPreview(selection, ctx.file, 'single'));
 					});

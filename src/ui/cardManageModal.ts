@@ -186,7 +186,7 @@ export class CardManageModal extends Modal {
 					await this.plugin.deleteCard(card.id);
 					this.cards = this.cards.filter((c) => c.id !== card.id);
 					this.renderList();
-					new Notice('Card deleted');
+					new Notice(t('notice-card-deleted'));
 				}).open();
 			});
 		}
