@@ -50,13 +50,11 @@ else if (c.type === "choice") badge.setText(t('choice'));
 else badge.setText(t('qa'));
 
 // Question
-const qLabel = cardEl.createEl("label", { text: t('field-question'), cls: "recallflow-preview-label" });
 const qEl = cardEl.createEl("textarea", { cls: "recallflow-preview-field", attr: { rows: "2" } });
 qEl.value = c.question;
 qEl.addEventListener("input", () => { c.question = qEl.value; });
 
 // Answer
-const aLabel = cardEl.createEl("label", { text: t('field-answer'), cls: "recallflow-preview-label" });
 const aEl = cardEl.createEl("textarea", { cls: "recallflow-preview-field", attr: { rows: "1" } });
 aEl.value = Array.isArray(c.answer) ? c.answer.join(" ; ") : c.answer;
 aEl.addEventListener("input", () => { c.answer = aEl.value; });

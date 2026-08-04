@@ -589,7 +589,7 @@ export function t(lang: string, key?: string | Record<string, string | number>):
 		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- Partial<Record<TranslationKey, string>> lacks string index signature
 		const en = translations.English as Record<string, string> | undefined;
 		let text = map?.[k] ?? en?.[k] ?? k;
-		if (vars) for (const [v, val] of Object.entries(vars)) text = text.replace(`{}`, String(val));
+		if (vars) for (const [val] of Object.entries(vars)) text = text.replace(`{}`, String(val));
 		return text;
 	}
 	// Old API: t(lang, 'key')

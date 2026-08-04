@@ -1071,6 +1071,10 @@ textarea.recallflow-manage-field {
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+.recallflow-setting-info-full {
+    width: 100%;
+    max-width: 100%;
+}
 
 /* ���� Card Preview Modal ���� */
 .recallflow-preview-modal .modal-content { max-height: 80vh; overflow-y: auto; }

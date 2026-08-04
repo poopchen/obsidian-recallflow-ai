@@ -6,7 +6,6 @@ import { App, PluginSettingTab, Setting, Notice, requestUrl } from 'obsidian';
 import type RecallFlowPlugin from '../main';
 import { DEFAULT_SETTINGS } from '../types';
 import { t, setLocale, SUPPORTED_LOCALES } from '../services/i18n';
-
 export class RecallFlowSettingsTab extends PluginSettingTab {
 	plugin: RecallFlowPlugin;
 
@@ -211,13 +210,35 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 		new Setting(containerEl).setName(t('recallflow-summary-title')).setHeading();
 
 		// Card 1
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars -- element mounted via innerHTML
-const inf1 = containerEl.createDiv({ cls: 'setting-item' });
+		const inf1 = containerEl.createDiv({ cls: 'setting-item' });
+		const infoEl1 = inf1.createDiv({ cls: 'setting-item-info' });
+		infoEl1.addClass('recallflow-setting-info-full');
+
+		infoEl1.createDiv({ cls: 'setting-item-name', text: t('aiFlowTitle') });
+		const descEl1 = infoEl1.createDiv({ cls: 'setting-item-description' });
+		descEl1.createSpan({ text: t('aiFlowDesc') });
+
+		// 挂载 SVG 节点
+		const flowSvg = this.parseSvg(SVG_FLOW_GUIDE);
+		if (flowSvg) {
+		    descEl1.appendChild(flowSvg);
+		}
 		 
 
 		// Card 2
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars -- element mounted via innerHTML
-const inf2 = containerEl.createDiv({ cls: 'setting-item' });
+		const inf2 = containerEl.createDiv({ cls: 'setting-item' });
+		const infoEl2 = inf2.createDiv({ cls: 'setting-item-info' });
+		infoEl2.addClass('recallflow-setting-info-full');
+
+		infoEl2.createDiv({ cls: 'setting-item-name', text: t('fsrsStateDescTitle') });
+		const descEl2 = infoEl2.createDiv({ cls: 'setting-item-description' });
+		descEl2.createSpan({ text: t('fsrsStateDesc') });
+
+		// 挂载 SVG 节点
+		const fsrsSvg = this.parseSvg(SVG_FSRS_STATES);
+		if (fsrsSvg) {
+		    descEl2.appendChild(fsrsSvg);
+		}
 		 
 
 		
@@ -394,4 +415,22 @@ const inf2 = containerEl.createDiv({ cls: 'setting-item' });
 			cls: 'recallflow-legend-text',
 		});
 	}
+
+	/** Safely parse an SVG string into a DOM node (no innerHTML). */
+	private parseSvg(svgString: string): SVGElement | null {
+		const parser = new DOMParser();
+		const doc = parser.parseFromString(svgString, 'image/svg+xml');
+		const svg = doc.querySelector('svg');
+		if (!svg) return null;
+		// eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- DOM type narrowing
+return document.importNode(svg, true) as unknown as SVGElement;
+	}
+
+
 }
+
+/** Inline SVG: RecallFlow AI Process Guide */
+const SVG_FLOW_GUIDE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 480" style="display:block;width:100%;max-width:820px;margin-top:12px"><defs><marker id="ag" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2e7d32"/></marker><marker id="ab" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0288d1"/></marker><marker id="ap" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7b1fa2"/></marker><marker id="ao" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e65100"/></marker><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d32f2f"/></marker></defs><g><rect x="15" y="15" width="790" height="450" rx="20" fill="var(--background-primary-alt)" stroke="var(--background-modifier-border)" stroke-width="2" stroke-dasharray="5,5"/><text x="35" y="42" font-size="16" font-weight="bold" fill="var(--text-normal)">RecallFlow AI Process Guide</text><g transform="translate(35,60)"><rect x="0" y="0" width="210" height="140" rx="15" fill="var(--background-secondary)" stroke="#3f51b5" stroke-width="2"/><text x="105" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a237e">1. Selection + AI Card Creation</text><rect x="15" y="38" width="180" height="38" rx="8" fill="var(--background-primary)" stroke="#9fa8da" stroke-width="1.5"/><text x="105" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#283593">Select Obsidian Text</text><text x="105" y="69" text-anchor="middle" font-size="9" fill="#5c6bc0">Right-click for AI Generation</text><path d="M 105 76 L 105 88" fill="none" stroke="#3f51b5" stroke-width="1.5" marker-end="url(#ab)"/><rect x="15" y="90" width="180" height="38" rx="8" fill="var(--background-secondary)" stroke="#3f51b5" stroke-width="1"/><text x="105" y="107" text-anchor="middle" font-size="11" font-weight="bold" fill="#1a237e">Vault Card Reservoir</text><text x="105" y="121" text-anchor="middle" font-size="9" fill="#3f51b5">Unlimited storage</text></g><g transform="translate(270,60)"><rect x="0" y="0" width="220" height="140" rx="15" fill="var(--background-secondary)" stroke="#ef6c00" stroke-width="2"/><text x="110" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#e65100">2. Daily Settings Limits</text><rect x="12" y="38" width="196" height="42" rx="8" fill="var(--background-primary)" stroke="#ffcc80" stroke-width="1.5"/><text x="22" y="55" font-size="11" font-weight="bold" fill="#e65100">maxNewCardsPerDay</text><text x="22" y="70" font-size="10" fill="#6D4C41">Max new cards/day (e.g. 20)</text><rect x="12" y="88" width="196" height="42" rx="8" fill="var(--background-primary)" stroke="#ffcc80" stroke-width="1.5"/><text x="22" y="105" font-size="11" font-weight="bold" fill="#e65100">maxReviewCardsPerDay</text><text x="22" y="120" font-size="10" fill="#6D4C41">Max review cards/day (e.g. 100)</text></g><path d="M 245 130 L 270 130" fill="none" stroke="#3f51b5" stroke-width="2" marker-end="url(#ab)"/><path d="M 490 130 L 515 130" fill="none" stroke="#ef6c00" stroke-width="2" marker-end="url(#ao)"/><g transform="translate(515,60)"><rect x="0" y="0" width="265" height="140" rx="15" fill="var(--background-secondary)" stroke="#00695c" stroke-width="2"/><text x="132" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#004d40">3. Daily Queue Scheduler</text><rect x="12" y="38" width="241" height="42" rx="8" fill="var(--background-primary)" stroke="#80cbd2" stroke-width="1.5"/><text x="20" y="55" font-size="11" font-weight="bold" fill="#00695c">1. Priority: Due Cards</text><text x="20" y="70" font-size="10" fill="#004d40">Filter due now</text><rect x="12" y="88" width="241" height="42" rx="8" fill="var(--background-primary)" stroke="#80cbd2" stroke-width="1.5"/><text x="20" y="105" font-size="11" font-weight="bold" fill="#00695c">2. Fill-in: New Cards</text><text x="20" y="120" font-size="10" fill="#004d40">Filter repetition=0</text></g><path d="M 647 200 L 647 220 L 410 220 L 410 230" fill="none" stroke="#00695c" stroke-width="2.5" marker-end="url(#ag)"/><g transform="translate(35,235)"><rect x="0" y="0" width="745" height="100" rx="15" fill="var(--background-secondary)" stroke="#7b1fa2" stroke-width="2"/><text x="372" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#4a148c">4. Regular Review</text><rect x="20" y="36" width="705" height="50" rx="10" fill="var(--background-primary)" stroke="#ce93d8" stroke-width="1.5"/><text x="130" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#4a148c">Active Recall Test</text><text x="130" y="73" text-anchor="middle" font-size="10" fill="#6a1b9a">Input Answer</text><path d="M 230 62 L 265 62" fill="none" stroke="#7b1fa2" stroke-width="2" marker-end="url(#ap)"/><text x="365" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#4a148c">FSRS 4-Level Rating</text><text x="365" y="73" text-anchor="middle" font-size="10" fill="#2e7d32">Again/Hard/Good/Easy</text><path d="M 465 62 L 500 62" fill="none" stroke="#7b1fa2" stroke-width="2" marker-end="url(#ap)"/><text x="605" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#00695c">Update FSRS & Next Due</text><text x="605" y="73" text-anchor="middle" font-size="10" fill="#546e7a">Save stability,difficulty</text></g><g transform="translate(35,350)"><rect x="0" y="0" width="745" height="95" rx="15" fill="var(--background-secondary)" stroke="#d32f2f" stroke-width="2"/><text x="372" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#b71c1c">Cramming Mode</text><rect x="20" y="34" width="190" height="48" rx="8" fill="var(--background-primary)" stroke="#ef9a9a" stroke-width="1.5"/><text x="115" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">Fetch Reviewed Cards</text><text x="115" y="68" text-anchor="middle" font-size="9" fill="#546e7a">lastReviewed == today</text><path d="M 210 58 L 240 58" fill="none" stroke="#d32f2f" stroke-width="2" marker-end="url(#ar)"/><rect x="240" y="34" width="220" height="48" rx="8" fill="var(--background-primary)" stroke="#ef9a9a" stroke-width="1.5"/><text x="350" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">Navigation / Self-Test</text><text x="350" y="68" text-anchor="middle" font-size="9" fill="#2e7d32">[Prev] & [Next]</text><path d="M 460 58 L 490 58" fill="none" stroke="#d32f2f" stroke-width="2" marker-end="url(#ar)"/><rect x="490" y="34" width="235" height="48" rx="8" fill="var(--background-secondary)" stroke="#d32f2f" stroke-width="1.5"/><text x="607" y="52" text-anchor="middle" font-size="11" font-weight="bold" fill="#b71c1c">FSRS Algorithm Protected</text><text x="607" y="68" text-anchor="middle" font-size="9" fill="#c62828">Never mutate FSRS data</text></g></g></svg>`;
+
+/** Inline SVG: FSRS State Transition Diagram */
+const SVG_FSRS_STATES = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" style="display:block;width:100%;max-width:760px;margin-top:12px"><defs><marker id="sg" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34c759"/></marker><marker id="sr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ff3b30"/></marker></defs><g><rect x="20" y="40" width="130" height="60" rx="15" fill="var(--background-secondary)" stroke="#1e88e5" stroke-width="2.5"/><text x="85" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">New</text><text x="85" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">created</text><path d="M 150 70 C 175 68,195 72,220 70" fill="none" stroke="#34c759" stroke-width="2.5" marker-end="url(#sg)"/><text x="185" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#34c759">3/4</text><rect x="220" y="40" width="150" height="60" rx="15" fill="var(--background-secondary)" stroke="#fbc02d" stroke-width="2.5"/><text x="295" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Learning</text><text x="295" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">short interval</text><path d="M 370 70 C 410 68,440 72,480 70" fill="none" stroke="#34c759" stroke-width="2.5" marker-end="url(#sg)"/><text x="425" y="58" text-anchor="middle" font-size="11" font-weight="bold" fill="#34c759">3/4 Good/Easy</text><rect x="480" y="40" width="160" height="60" rx="15" fill="var(--background-secondary)" stroke="#43a047" stroke-width="2.5"/><text x="560" y="68" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Review</text><text x="560" y="86" text-anchor="middle" font-size="11" fill="var(--text-muted)">long interval</text><rect x="350" y="170" width="150" height="60" rx="15" fill="var(--background-secondary)" stroke="#e53935" stroke-width="2.5"/><text x="425" y="198" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--text-normal)">Relearning</text><text x="425" y="216" text-anchor="middle" font-size="11" fill="var(--text-muted)">re-study</text><path d="M 295 100 C 295 140,320 180,350 190" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#sr)"/><text x="290" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff3b30">1 Again</text><path d="M 560 100 C 550 140,520 180,500 190" fill="none" stroke="#ff3b30" stroke-width="2" stroke-dasharray="4,4" marker-end="url(#sr)"/><text x="560" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#ff3b30">1 Again</text><path d="M 500 200 C 600 210,620 150,610 100" fill="none" stroke="#34c759" stroke-width="2" marker-end="url(#sg)"/><text x="635" y="170" text-anchor="start" font-size="11" font-weight="bold" fill="#34c759">3/4 re-master</text></g></svg>`;

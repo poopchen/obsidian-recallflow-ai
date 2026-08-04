@@ -85,8 +85,6 @@ export default class RecallFlowPlugin extends Plugin {
 			this.app.workspace.on('editor-menu', (menu: Menu, editor: Editor, ctx: MarkdownView | MarkdownFileInfo) => {
 				const selection = editor.getSelection();
 				if (selection) {
-					const cursor = editor.getCursor();
-					const content = editor.getValue();
 					menu.addItem((item) => {
     				item.setTitle( t('command-generate-selection'))
         				.setIcon('wand')
@@ -161,7 +159,8 @@ export default class RecallFlowPlugin extends Plugin {
     	        return await generateFlashcards(text, config, this.settings.language, mode);
     	    }).open();
     	} catch (err) {
-    	    new Notice(t('notice-failed', {error: err instanceof Error ? err.message : String(err)}));
+    	    new Notice(t('notice-failed'));
+			console.error('RecallFlow AI generation error:', err);
     	}
 	}
 
@@ -196,7 +195,7 @@ export default class RecallFlowPlugin extends Plugin {
 
 			new Notice(t('notice-saved-cards'));
 		} catch (err) {
-			new Notice(t('notice-failed', {error: err instanceof Error ? err.message : String(err)}));
+			new Notice(t('notice-failed'));
 			console.error('RecallFlow AI generation error:', err);
 		}
 	}
