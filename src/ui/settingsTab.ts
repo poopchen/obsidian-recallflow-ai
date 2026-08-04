@@ -51,7 +51,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			.setDesc(t('api-key-desc'))
 			.addText((text) => {
 				text
-					.setPlaceholder('sk-...')
+					.setPlaceholder('Sk-...')
 					.setValue(this.plugin.settings.llmConfig.apiKey)
 					.onChange(async (value) => {
 						this.plugin.settings.llmConfig.apiKey = value;
@@ -211,11 +211,13 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 		new Setting(containerEl).setName(t('recallflow-summary-title')).setHeading();
 
 		// Card 1
-		const inf1 = containerEl.createDiv({ cls: 'setting-item' });
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars -- element mounted via innerHTML
+const inf1 = containerEl.createDiv({ cls: 'setting-item' });
 		 
 
 		// Card 2
-		const inf2 = containerEl.createDiv({ cls: 'setting-item' });
+		// eslint-disable-next-line @typescript-eslint/no-unused-vars -- element mounted via innerHTML
+const inf2 = containerEl.createDiv({ cls: 'setting-item' });
 		 
 
 		

@@ -13,7 +13,7 @@ import { RecallFlowSettingsTab } from './ui/settingsTab';
 import { ReviewModal } from './ui/reviewModal';
 import { generateFlashcards, llmCardsToStoreCards } from './services/llmService';
 import { getStudyQueue } from './services/fsrsService';
-import { t, setLocale, getLocale, normalizeLocale } from './services/i18n';
+import { t, setLocale, normalizeLocale } from './services/i18n';
 
 let cardIdCounter = 0;
 function generateCardId(): string {
@@ -196,8 +196,7 @@ export default class RecallFlowPlugin extends Plugin {
 
 			new Notice(t('notice-saved-cards'));
 		} catch (err) {
-			const msg = err instanceof Error ? err.message : String(err);
-			new Notice(t('notice-failed'));
+			new Notice(t('notice-failed', {error: err instanceof Error ? err.message : String(err)}));
 			console.error('RecallFlow AI generation error:', err);
 		}
 	}
@@ -257,8 +256,7 @@ export default class RecallFlowPlugin extends Plugin {
 		);
 
 		if (todayCards.length === 0) {
-			const lang = this.settings.language || 'English';
-			new Notice(t(lang, 'noReviewedCardsTodayNotice'));
+			new Notice(t('noReviewedCardsTodayNotice'));
 			return;
 		}
 

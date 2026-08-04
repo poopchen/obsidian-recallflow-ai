@@ -4,7 +4,7 @@
 
 import { requestUrl } from 'obsidian';
 import type { Card, LLMConfig, LLMFlashcardResponse } from '../types';
-import { t, localeToDisplayName } from '../services/i18n';
+import { t } from '../services/i18n';
 import { DEFAULT_SETTINGS } from '../types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {

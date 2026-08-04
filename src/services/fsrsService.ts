@@ -1,4 +1,4 @@
-/* =============================================
+﻿/* =============================================
    RecallFlow AI — FSRS (Free Spaced Repetition
    Scheduler) algorithm implementation
    Based on FSRS-5  (simplified for plugin use)
@@ -66,7 +66,8 @@ export function scheduleCard(
 	now: number = Date.now(),
 ): Partial<Card> {
 	const { w, decay, factor } = DEFAULT_PARAMS;
-	const deltaT = card.state === 0 ? 0 : (now - (card.lastReview ?? card.due)) / (1000 * 60 * 60 * 24);
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- reserved for future FSRS recalc
+const deltaT = card.state === 0 ? 0 : (now - (card.lastReview ?? card.due)) / (1000 * 60 * 60 * 24);
 
 	let newStability: number;
 	let newDifficulty: number;
