@@ -72,7 +72,7 @@ export class CardManageModal extends Modal {
 		contentEl.removeClass('recallflow-manage-editing');
 
 		contentEl.createEl('h2', {
-			text: `\u{1F4CB} Flashcard Manager`,
+			text: t('card-manager-title'),
 		});
 
 		const searchInput = contentEl.createEl('input', {
@@ -215,10 +215,10 @@ export class CardManageModal extends Modal {
 		const card = this.cards[index];
 		if (!card) return;
 
-		contentEl.createEl('h2', { text: '\u{270F} Edit Flashcard' });
+		contentEl.createEl('h2', { text: t('edit-card-title') });
 
 		const backBtn = contentEl.createEl('button', {
-			text: '  \u{2190} Back to list',
+			text: t('back-to-list-btn'),
 			cls: 'recallflow-manage-back-btn',
 		});
 		backBtn.addEventListener('click', () => {
@@ -228,7 +228,7 @@ export class CardManageModal extends Modal {
 
 		const form = contentEl.createDiv({ cls: 'recallflow-manage-form' });
 
-		form.createEl('label', { text: 'Type' });
+		form.createEl('label', { text: t('card-type') });
 		const typeEl = form.createEl('input', {
 			cls: 'recallflow-manage-field recallflow-manage-field-readonly',
 			attr: { type: 'text', disabled: true },
@@ -251,13 +251,12 @@ export class CardManageModal extends Modal {
 
 		let optInputs: HTMLInputElement[] = [];
 		if (card.type === 'choice' && card.options) {
-			form.createEl('label', { text: 'Options (A, B, C, D)' });
+			form.createEl('label', { text: t('field-options') });
 			for (let i = 0; i < card.options.length; i++) {
 				const inp = form.createEl('input', {
 					cls: 'recallflow-manage-field',
 					attr: {
 						type: 'text',
-						placeholder: `Option ${String.fromCharCode(65 + i)}`,
 					},
 				});
 				inp.value = card.options[i] ?? '';
@@ -266,18 +265,18 @@ export class CardManageModal extends Modal {
 		}
 
 		// ---- Read-only metadata ----
-		form.createEl('label', { text: 'Metadata' });
+		form.createEl('label', { text: t('metadata') });
 
 		const meta = form.createDiv({ cls: 'recallflow-manage-meta' });
 
-		const stateLabels = { 0: 'New', 1: 'Learning', 2: 'Review', 3: 'Relearning' };
-		this.addMetaRow(meta, 'Status', stateLabels[card.state] || String(card.state));
+		const stateLabels = { 0: t('new'), 1: t('learning'), 2: t('review'), 3: t('relearning') };
+		this.addMetaRow(meta, t('field-status'), stateLabels[card.state] || String(card.state));
 
-		this.addMetaRow(meta, 'Last review', card.lastReview
+		this.addMetaRow(meta, t('field-last-review'), card.lastReview
 			? new Date(card.lastReview).toLocaleString()
-			: 'Never');
+			: t('never'));
 
-		this.addMetaRow(meta, 'Next review', new Date(card.due).toLocaleString());
+		this.addMetaRow(meta, t('field-due'), new Date(card.due).toLocaleString());
 
 		const srcParts = [card.notePath.split('/').pop() || card.notePath];
 		this.addMetaRow(meta, t('field-source'), srcParts.join('\n'));
@@ -353,7 +352,7 @@ export class CardManageModal extends Modal {
 		const prevEl = pagEl.createEl('button', { text: '◀', cls: 'recallflow-manage-page-btn' });
 		if (this.currentPage === 0) prevEl.disabled = true;
 		prevEl.addEventListener('click', () => this.goToPage(this.currentPage - 1));
-		pagEl.createSpan({ text: page + ' / ' + totalPages + '  (' + this.filteredCards.length + ' total)', cls: 'recallflow-manage-page-info' });
+		pagEl.createSpan({ text: page + ' / ' + totalPages + '  (' + this.filteredCards.length + t('total') + ')', cls: 'recallflow-manage-page-info' });
 		const nextEl = pagEl.createEl('button', { text: '▶', cls: 'recallflow-manage-page-btn' });
 		if (this.currentPage >= totalPages - 1) nextEl.disabled = true;
 		nextEl.addEventListener('click', () => this.goToPage(this.currentPage + 1));

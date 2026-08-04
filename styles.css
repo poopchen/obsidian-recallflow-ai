@@ -973,16 +973,21 @@ textarea.recallflow-manage-field {
 }
 
 .recallflow-manage-save-btn {
-	min-height: 2.25rem;
-	margin-top: 1.25rem;
-	padding: 0.5rem 1rem;
-	border-radius: var(--radius-s, 6px);
-	background: var(--interactive-accent);
-	color: var(--text-on-accent);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.25rem;
+    margin-top: 1.25rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-s, 6px);
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
 }
 
 .recallflow-manage-save-btn:hover {
-	background: var(--interactive-accent-hover);
+    background: var(--interactive-accent-hover);
 }
 
 @media (max-width: 600px) {

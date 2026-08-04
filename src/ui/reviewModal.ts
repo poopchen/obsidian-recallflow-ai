@@ -367,7 +367,7 @@ export class ReviewModal extends Modal {
 			cls: `recallflow-choice-feedback ${allCorrect ? 'feedback-correct' : 'feedback-wrong'}`,
 		});
 		this.currentCardIsCorrect = allCorrect;
-		feedbackEl.setText(allCorrect ? '\u2705 All correct!' : '\u274C Incorrect');
+		feedbackEl.setText(allCorrect ?  t('correct') :  t('incorrect'));
 	}
 
 	/* ---- Choice card options ---- */
@@ -443,7 +443,7 @@ export class ReviewModal extends Modal {
 				feedbackEl.setText(t('correct'));
 			} else {
 				feedbackEl.setText(
-					`\u274C Incorrect ${card.answer as string}`,
+					t('incorrect') + ` ${card.answer as string}`,
 				);
 			}
 		}

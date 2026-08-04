@@ -7,6 +7,8 @@ export type TranslationKey =
 	| 'base-url-desc'
 	| 'api-key'
 	| 'api-key-desc'
+	| 'api-key-how-to'
+	| 'api-key-help'
 	| 'model'
 	| 'model-desc'
 	| 'test-connection'
@@ -77,6 +79,27 @@ export type TranslationKey =
 	| 'notice-generating'
 	| 'notice-saved-cards'
 	| 'notice-failed'
+	// CardManageModal
+	| 'card-manager-title'
+	| 'search-placeholder'
+	| 'edit-card-title'
+	| 'back-to-list-btn'
+	| 'card-type'
+	| 'field-question'
+	| 'field-answer'
+	| 'field-options'
+	| 'metadata'
+	| 'field-status'
+	| 'field-last-review'
+	| 'field-due'
+	| 'field-source'
+	| 'field-created'
+	| 'total'
+	| 'never'
+	| 'new'
+	| 'learning'
+	| 'review'
+	| 'relearning'
 	;
 
 type TranslationMap = Partial<Record<TranslationKey, string>>;
@@ -91,6 +114,8 @@ const translations: Record<string, TranslationMap> = {
 		'base-url-desc': 'The base URL of an OpenAI-compatible API endpoint.',
 		'api-key': 'API key',
 		'api-key-desc': 'Stored locally in this vault by Obsidian.',
+		'api-key-how-to': 'how to get a api key',
+		'api-key-help':'Don\u2019t have a key? Get one from [DeepSeek Platform](https://platform.deepseek.com/api_keys) or other AI providers. Note: API usage is pay-as-you-go and separate from web subscriptions.',
 		'model': 'Model',
 		'model-desc': 'For example: gpt-4o, claude-3-5-sonnet, or deepseek-chat.',
 		'test-connection': 'Test connection',
@@ -161,6 +186,27 @@ const translations: Record<string, TranslationMap> = {
 		'notice-generating': 'Generating flashcards...',
 		'notice-saved-cards': 'Saved card!',
 		'notice-failed': 'Failed to generate flashcards. Please check your API key, base URL, and model.',
+		// card manage modal
+		'card-manager-title':'\u{1F4CB} Flashcard Manager',
+		'search-placeholder':'Search by question, answer',
+		'edit-card-title':'\u{270F} Edit Flashcard',
+		'back-to-list-btn':'  \u{2190} Back to list',
+		'card-type':'Card type',
+		'field-question':'Question',
+		'field-answer':'Answer',
+		'field-options':'Options (A, B, C, D)',
+		'metadata':'Metadata',
+		'field-status':'Status',
+		'field-last-review':'Last review',
+		'field-due':'Next review',
+		'field-source':'Source',
+		'field-created':'Created Time',
+		'total':'Total',
+		'never':'Never',
+		'new':'New',
+		'learning':'Learning',
+		'review':'Review',
+		'relearning':'Relearning'
 	},
 	'中文': {
 		'settings-title': 'RecallFlow AI 设置',
@@ -170,6 +216,8 @@ const translations: Record<string, TranslationMap> = {
 		'base-url-desc': '兼容 OpenAI 的 API 服务基础地址。',
 		'api-key': 'API 密钥',
 		'api-key-desc': '由 Obsidian 保存在当前仓库的本地插件数据中。',
+		'api-key-help': '还没有 API 密钥？可前往 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 或其他 AI 平台控制台获取。注：API 通常按量计费，与网页版会员不通用。',
+		'api-key-how-to': '如何获取一个API密钥',
 		'model': '模型',
 		'model-desc': '例如：gpt-4o、claude-3-5-sonnet 或 deepseek-chat。',
 		'language': '卡片语言',
@@ -238,6 +286,7 @@ const translations: Record<string, TranslationMap> = {
 		'notice-generating': '正在生成闪卡...',
 		'notice-saved-cards': '闪卡已成功保存！',
 		'notice-failed': '生成闪卡失败，请检查 API 密钥、基础 URL 及模型配置。',
+		'card-manager-title':'\u{1F4CB} 卡片管理',
 	},
 	'日本語': {
 		'settings-title': 'RecallFlow AI の設定',
@@ -247,6 +296,8 @@ const translations: Record<string, TranslationMap> = {
 		'base-url-desc': 'OpenAI 互換 API エンドポイントのベース URL です。',
 		'api-key': 'API キー',
 		'api-key-desc': 'Obsidian によりこの保管庫のローカルデータに保存されます。',
+		'api-key-help': 'API キーをお持ちでないですか？[DeepSeek プラットフォーム](https://platform.deepseek.com/api_keys) などのコンソールから取得できます。※ API は従量課金制であり、Web 版サブスクとは異なります。',
+		'api-key-how-to': 'APIキーの取得方法',
 		'model': 'モデル',
 		'model-desc': '例: gpt-4o、claude-3-5-sonnet、deepseek-chat。',
 		'language': 'カードの言語',
@@ -324,6 +375,8 @@ const translations: Record<string, TranslationMap> = {
 		'base-url-desc': 'OpenAI 호환 API 엔드포인트의 기본 URL입니다.',
 		'api-key': 'API 키',
 		'api-key-desc': 'Obsidian이 이 볼트의 로컬 데이터에 저장합니다.',
+		'api-key-how-to': 'API 키 발급 방법',
+		'api-key-help': 'API 키가 없으신가요? [DeepSeek 플랫폼](https://platform.deepseek.com/api_keys) 등에서 발급받으세요. (참고: API는 사용량에 따라 부과되며 Web 구독과 별개입니다.)',
 		'model': '모델',
 		'model-desc': '예: gpt-4o, claude-3-5-sonnet, deepseek-chat.',
 		'language': '카드 언어',

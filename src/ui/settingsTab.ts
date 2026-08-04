@@ -72,6 +72,37 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					}),
 			);
+		new Setting(containerEl)
+    		.setName(t('api-key-how-to'))
+    		.then((setting) => {
+    		    const descEl = setting.descEl;
+    		    descEl.empty(); // 清空默认纯文本容器
+    		    const fullText = t('api-key-help');
+    		    // 使用正则匹配 [链接文本](URL)
+    		    const linkRegex = /\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g;
+    		    let lastIndex = 0;
+    		    let match;
+			
+    		    while ((match = linkRegex.exec(fullText)) !== null) {
+   			        // 1. 插入链接前面的普通文本
+   			        if (match.index > lastIndex) {
+   			            descEl.appendText(fullText.substring(lastIndex, match.index));
+   			        }
+   			        // 2. 插入带 <a> 标签的超链接
+   			        const linkText = match[1];
+   			        const linkUrl = match[2];
+   			        descEl.createEl('a', {
+   			            text: linkText,
+   			            href: linkUrl,
+   			        });
+				
+   			        lastIndex = linkRegex.lastIndex;
+   			    }
+   	    		// 3. 插入剩余的普通文本
+   	    		if (lastIndex < fullText.length) {
+   	    		    descEl.appendText(fullText.substring(lastIndex));
+   	    		}
+    	});
 
 		// ---- Test Connection ----
 		new Setting(containerEl)
@@ -176,7 +207,7 @@ export class RecallFlowSettingsTab extends PluginSettingTab {
 			);
 
 
-// ---- RecallFlow AI 说明 ----
+		// ---- RecallFlow AI 说明 ----
 		new Setting(containerEl).setName(t('recallflow-summary-title')).setHeading();
 
 		// Card 1
